@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: nodi-theke-nogor
+    runtime: node
+    plan: free
+    buildCommand: echo "কোনো বিল্ড লাগবে না"
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

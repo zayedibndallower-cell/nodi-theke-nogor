@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>নদী থেকে নগর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b1f1a;font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#fff}
+#game{position:fixed;inset:0}
+canvas.webgl{display:block}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#titleScreen{background:linear-gradient(180deg,rgba(4,32,26,.25),rgba(4,24,20,.78) 78%)}
+.kicker{letter-spacing:.35em;font-size:13px;color:#ffd98a;font-weight:600}
+h1.title{font-family:'Noto Serif Bengali',serif;font-size:clamp(44px,9vw,96px);line-height:1.15;text-shadow:0 6px 34px rgba(0,0,0,.65);margin:8px 0 4px}
+.subtitle{font-size:clamp(15px,2.4vw,21px);color:#e8f5ec;max-width:640px;text-shadow:0 2px 12px #000}
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:30px;width:min(340px,88vw)}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px}
+.btn{background:linear-gradient(180deg,#1d9e6b,#127a4e);color:#fff;font-size:19px;font-weight:700;padding:14px 22px;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s,filter .12s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.secondary{background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);font-weight:600}
+.btn.warn{background:linear-gradient(180deg,#c0392b,#96281b)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.note{margin-top:18px;font-size:13px;color:#cfe8d8;max-width:560px;line-height:1.6}
+.card{background:rgba(8,34,28,.92);border:1px solid rgba(255,217,138,.35);border-radius:20px;padding:26px;width:min(560px,94vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:left}
+.card h2{font-family:'Noto Serif Bengali',serif;font-size:30px;margin-bottom:12px;color:#ffd98a;text-align:center}
+.card p{line-height:1.75;font-size:16px;color:#eef7f0;margin-bottom:10px}
+.card .menu{width:100%;margin-top:16px}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:16px}
+select,input[type=text]{font-family:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff}
+select option{color:#123}
+input[type=range]{accent-color:#1d9e6b;width:150px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1d9e6b}
+/* সিনেমাটিক */
+#cine{position:fixed;inset:0;z-index:25;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#cine .bar{position:absolute;left:0;right:0;height:9vh;background:#000}
+#cine .bar.top{top:0}#cine .bar.bottom{bottom:0}
+#cineText{position:relative;z-index:2;margin-bottom:12vh;max-width:min(760px,92vw);text-align:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border-radius:16px;padding:18px 26px}
+#cineWho{color:#ffd98a;font-weight:700;font-size:15px;letter-spacing:.08em}
+#cineLine{font-size:clamp(19px,3.2vw,27px);line-height:1.6;font-weight:600}
+#cineBtns{position:relative;z-index:2;margin-bottom:10.5vh;display:flex;gap:12px;pointer-events:auto}
+#cineBtns .btn{font-size:16px;padding:10px 22px}
+/* HUD */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
+#stats{position:absolute;top:14px;left:14px;display:flex;flex-wrap:wrap;gap:8px;max-width:62vw}
+.pill{background:rgba(6,30,24,.78);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.pill b{color:#ffd98a}
+#missionBox{position:absolute;top:14px;right:14px;width:min(300px,44vw);background:rgba(6,30,24,.82);border:1px solid rgba(255,217,138,.4);border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px)}
+#missionBox .mt{color:#ffd98a;font-weight:700;font-size:14px;letter-spacing:.05em}
+#missionBox .mb{font-size:16px;line-height:1.55;margin-top:2px}
+#missionBox .mp{font-size:14px;color:#bfe6cf;margin-top:4px}
+#minimap{position:absolute;right:14px;bottom:14px;width:150px;height:150px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:rgba(10,40,30,.8)}
+#prompt{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);background:rgba(0,0,0,.72);border:1px solid #ffd98a;color:#fff;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:600;white-space:nowrap}
+#prompt b{background:#ffd98a;color:#123;border-radius:6px;padding:1px 8px;margin-right:6px}
+#toast{position:fixed;z-index:40;left:50%;top:16%;transform:translateX(-50%);background:rgba(8,44,32,.94);border:1px solid #2ecc71;border-radius:16px;padding:14px 24px;font-size:18px;font-weight:600;text-align:center;max-width:90vw;box-shadow:0 14px 40px rgba(0,0,0,.5);transition:opacity .4s}
+#news{position:absolute;left:0;right:0;bottom:0;background:rgba(120,10,10,.92);font-size:16px;font-weight:600;padding:7px 0;overflow:hidden;white-space:nowrap}
+#news span{display:inline-block;padding-left:100%;animation:tick 26s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+/* সংলাপ */
+#dialog{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:28;width:min(680px,94vw);background:rgba(7,30,24,.96);border:1px solid rgba(255,217,138,.5);border-radius:20px;padding:20px 24px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+#dlgWho{color:#ffd98a;font-weight:700;font-size:16px}
+#dlgText{font-size:19px;line-height:1.65;margin:6px 0 14px}
+#dlgChoices{display:flex;flex-direction:column;gap:9px}
+.choice{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:17px;font-weight:600;text-align:left;padding:12px 16px;border-radius:12px;transition:background .12s}
+.choice:hover{background:rgba(29,158,107,.45)}
+/* টাচ নিয়ন্ত্রণ */
+#touch{position:fixed;inset:0;z-index:22;pointer-events:none;display:none}
+body.touch #touch{display:block}
+#joy{position:absolute;left:22px;bottom:64px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);transform:translate(-50%,-50%)}
+.tbtn{position:absolute;pointer-events:auto;width:64px;height:64px;border-radius:50%;background:rgba(8,40,30,.75);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:700;touch-action:none}
+#btnInteract{right:24px;bottom:150px;background:rgba(29,158,107,.85)}
+#btnCam{right:104px;bottom:70px}
+#btnRun{right:24px;bottom:64px}
+#loading{position:fixed;inset:0;z-index:50;background:#07231b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid rgba(255,255,255,.2);border-top-color:#2ecc71;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.impact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.impact div{background:rgba(255,255,255,.08);border-radius:12px;padding:12px;text-align:center}
+.impact b{display:block;font-size:24px;color:#ffd98a}
+@media(max-width:640px){#minimap{width:104px;height:104px;bottom:210px}#missionBox{width:46vw}#stats{max-width:52vw}.pill{font-size:13px;padding:5px 10px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="loading"><div class="spin"></div><div style="font-size:20px;font-weight:600">ঢাকার পাড়া তৈরি হচ্ছে…</div><div id="loadErr" style="color:#ffb3a7;max-width:520px;text-align:center;line-height:1.6"></div></div>
+
+<!-- শিরোনাম পর্দা -->
+<div id="titleScreen" class="screen hidden">
+  <div class="kicker">বাংলাদেশ · একটি জীবন · একটি দেশ</div>
+  <h1 class="title">নদী থেকে নগর</h1>
+  <div class="subtitle">খালপাড়ের ছোট্ট পাড়া থেকে শুরু করে নিজের জীবন গড়ুন, আর দেখুন আপনার সিদ্ধান্তে কীভাবে বদলে যায় পুরো দেশ।</div>
+  <div class="menu">
+    <button class="btn" id="btnNew">নতুন জীবন শুরু করুন</button>
+    <button class="btn secondary" id="btnContinue">সংরক্ষিত খেলা চালিয়ে যান</button>
+    <button class="btn secondary" id="btnHow">কীভাবে খেলবেন</button>
+    <button class="btn secondary" id="btnSettings">সেটিংস</button>
+  </div>
+  <div class="note">প্রথম অধ্যায় (প্রোটোটাইপ): ঢাকার একটি কাল্পনিক পাড়া — স্কুল, বাজার, খাল আর মানুষ। এটি বাস্তব ঢাকার হুবহু মানচিত্র নয়; সরলীকৃত ও সংকুচিত রূপ।</div>
+</div>
+
+<!-- সিনেমাটিক -->
+<div id="cine" class="hidden">
+  <div class="bar top"></div><div class="bar bottom"></div>
+  <div id="cineText"><div id="cineWho"></div><div id="cineLine"></div></div>
+  <div id="cineBtns"><button class="btn" id="cineNext">পরের দৃশ্য</button><button class="btn secondary" id="cineSkip">এড়িয়ে যান</button></div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="stats">
+    <div class="pill">বয়স <b id="stAge">৭</b></div>
+    <div class="pill">টাকা <b id="stMoney">৳০</b></div>
+    <div class="pill">অভিজ্ঞতা <b id="stXp">০</b></div>
+    <div class="pill">জনআস্থা <b id="stTrust">৫০%</b></div>
+    <div class="pill">শক্তি <b id="stEnergy">১০০</b></div>
+  </div>
+  <div id="missionBox"><div class="mt" id="mTitle">লক্ষ্য</div><div class="mb" id="mBody"></div><div class="mp" id="mProg"></div></div>
+  <canvas id="minimap" width="300" height="300"></canvas>
+  <div id="prompt" class="hidden"></div>
+  <div id="crosshair" class="hidden"></div>
+  <div id="news" class="hidden"><span id="newsText"></span></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<!-- সংলাপ -->
+<div id="dialog" class="hidden">
+  <div id="dlgWho"></div><div id="dlgText"></div><div id="dlgChoices"></div>
+</div>
+
+<!-- সাধারণ প্যানেল -->
+<div id="panel" class="screen hidden" style="background:rgba(3,18,14,.72)">
+  <div class="card"><h2 id="panelTitle"></h2><div id="panelBody"></div><div class="menu" id="panelBtns"></div></div>
+</div>
+
+<!-- টাচ -->
+<div id="touch">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button class="tbtn" id="btnInteract">কথা / কাজ</button>
+  <button class="tbtn" id="btnCam">ক্যামেরা</button>
+  <button class="tbtn" id="btnRun">দৌড়</button>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================
+   নদী থেকে নগর — প্রথম অধ্যায় প্রোটোটাইপ
+   মডিউল: অবস্থা · শব্দ · জগৎ · চরিত্র · নিয়ন্ত্রণ · মিশন ·
+   সিদ্ধান্ত-পরিণতি · ক্যারিয়ার · সেভ · মাল্টিপ্লেয়ার রুম
+   ============================================================ */
+const $=id=>document.getElementById(id);
+const BN='০১২৩৪৫৬৭৮৯';
+const bn=n=>String(Math.round(n)).replace(/\d/g,d=>BN[d]).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+/* ---------- খেলার অবস্থা (ডেটা-চালিত) ---------- */
+const SAVE_KEY='nodi-theke-nogor-save-v1';
+const freshState=()=>({
+  age:7, money:120, xp:0, trust:50, energy:100, health:100,
+  chapter:1, career:null, stage:'school', // school→cleanup→project→career→careerTask→done
+  books:0, trash:0, project:null, projectChoice:null, careerDone:0,
+  relief:0, project2:null, careersTried:[],
+  stats:{education:10,environment:35,infrastructure:30,employment:30,healthcare:35,inequality:60,corruptionRisk:20},
+  flags:{}, pos:{x:0,z:26}, room:'ঢাকা-১', name:'আরিফ'
+});
+let S=freshState();
+const settings=Object.assign({quality:'high',sound:true,sensitivity:1,rain:false},
+  JSON.parse(localStorage.getItem('nodi-settings')||'{}'));
+const saveSettings=()=>localStorage.setItem('nodi-settings',JSON.stringify(settings));
+function saveGame(silent){
+  S.pos={x:+player.position.x.toFixed(1),z:+player.position.z.toFixed(1)};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(S));
+  if(!silent)toast('খেলা সংরক্ষিত হয়েছে।');
+}
+function loadGame(){
+  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+    S=Object.assign(freshState(),JSON.parse(raw));return true;}catch(e){return false;}
+}
+
+/* ---------- শব্দ (WebAudio, কোনো ফাইল লাগে না) ---------- */
+let AC=null;
+function beep(freq,dur=.12,type='sine',vol=.06){
+  if(!settings.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur);}catch(e){}
+}
+const sndOk=()=>{beep(660,.12);setTimeout(()=>beep(880,.16),110);};
+const sndBad=()=>beep(196,.3,'triangle',.08);
+const sndPick=()=>beep(990,.08,'sine',.05);
+
+/* ---------- থ্রি.জেএস দৃশ্য ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,settings.quality==='high'?2:1.25));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=settings.quality!=='low';
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.domElement.className='webgl';
+$('game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fd3e8);
+scene.fog=new THREE.Fog(0xa8d4e6,70,190);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
+const sun=new THREE.DirectionalLight(0xfff2d8,2.6);
+sun.position.set(45,70,25);sun.castShadow=settings.quality!=='low';
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;
+scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x4a6b4f,1.05));
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+const MAT=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.02});
+function box(w,h,d,c,x=0,y=0,z=0,ry=0){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?MAT(c):c);
+  m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;m.receiveShadow=true;return m;
+}
+function signTexture(text,bg='#0e6b45',fg='#ffffff',sub=''){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+  const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,256);
+  g.strokeStyle=fg;g.lineWidth=10;g.strokeRect(14,14,996,228);
+  g.fillStyle=fg;g.textAlign='center';g.font='700 92px "Hind Siliguri",sans-serif';
+  g.fillText(text,512,sub?118:158);
+  if(sub){g.font='500 52px "Hind Siliguri",sans-serif';g.fillText(sub,512,198);}
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;
+}
+function sign(text,w,h,bg,fg,sub){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:signTexture(text,bg,fg,sub),roughness:.7}));
+  return m;
+}
+
+/* ---------- জগৎ: ঢাকার কাল্পনিক পাড়া ---------- */
+const colliders=[]; // {x,z,r}
+const world=new THREE.Group();scene.add(world);
+// মাটি ও ঘাস
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),MAT(0x5d8f4e,1));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;world.add(ground);
+// খাল (পূর্ব দিক দিয়ে বয়ে গেছে)
+const canalWater=new THREE.Mesh(new THREE.PlaneGeometry(13,240),
+  new THREE.MeshStandardMaterial({color:0x3d6b5a,roughness:.15,metalness:.35,transparent:true,opacity:.92}));
+canalWater.rotation.x=-Math.PI/2;canalWater.position.set(38,.12,0);world.add(canalWater);
+for(const sx of[31.2,44.8]){const bank=box(1.6,1.1,240,0x8a7a5c,sx,.35,0);world.add(bank);}
+// রাস্তা
+function road(w,d,x,z){const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),MAT(0x3c4043,.95));
+  r.rotation.x=-Math.PI/2;r.position.set(x,.04,z);r.receiveShadow=true;world.add(r);
+  const lineMat=MAT(0xf5e9b8,.9);
+  const n=Math.floor(Math.max(w,d)/4);
+  for(let i=0;i<n;i++){const t=-Math.max(w,d)/2+2+i*4;
+    const dash=new THREE.Mesh(new THREE.PlaneGeometry(w>d?2:.28,w>d?.28:2),lineMat);
+    dash.rotation.x=-Math.PI/2;dash.position.set(w>d?x+t:x,.06,w>d?z:z+t);world.add(dash);}}
+road(9,150,0,0);        // মূল সড়ক উত্তর-দক্ষিণ
+road(86,8,-8,18);       // বাজারের রাস্তা
+road(60,7,-14,-24);     // স্কুলের রাস্তা
+// খালের ওপর সেতু
+const bridge=new THREE.Group();
+bridge.add(box(17,.7,6,0x9aa0a3,38,1.15,18));
+for(const dz of[-2.7,2.7]){bridge.add(box(17,.9,.35,0x2e7d5b,38,2,18+dz));}
+for(const dx of[-6,0,6])bridge.add(box(1.2,1.6,5,0x7c8287,38+dx,.4,18));
+world.add(bridge);
+const bridgeSign=sign('খালপাড় সেতু',7,1.7,'#14532d','#fff','সাবধানে পার হোন');
+bridgeSign.position.set(30.5,3.6,14.6);bridgeSign.rotation.y=-.5;world.add(bridgeSign);
+
+// ভবন বানানোর সহায়ক
+function building(x,z,w,d,h,color,ry=0,roof=0x8a4b3a){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+  g.add(box(w,h,d,color,0,h/2,0));
+  g.add(box(w+.7,.5,d+.7,roof,0,h+.25,0));
+  const winMat=new THREE.MeshStandardMaterial({color:0xbfe3f2,roughness:.15,metalness:.4});
+  const cols=Math.max(2,Math.floor(w/2.4)),rows=Math.max(1,Math.floor(h/3));
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.4),winMat);
+    win.position.set(-w/2+ (i+.5)*(w/cols),1.8+j*2.9,d/2+.03);g.add(win);}
+  g.add(box(1.5,2.6,.18,0x5b3a24,0,1.3,d/2+.06));
+  world.add(g);colliders.push({x,z,r:Math.max(w,d)*.62});return g;
+}
+// স্কুল
+const school=building(-16,-32,20,10,8,0xf3e3b3,0,0xb3543f);
+const schoolSign=sign('খালপাড় সরকারি প্রাথমিক বিদ্যালয়',15,2.6,'#0e6b45','#ffffff','স্থাপিত ১৯৮৫ · শিক্ষাই আলো');
+schoolSign.position.set(-16,6.4,-26.9);world.add(schoolSign);
+world.add(box(22,.25,4,0xcbb98a,-16,.12,-24.5)); // স্কুলের উঠান
+// পতাকার খুঁটি
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,9),MAT(0xcccccc,.4));
+pole.position.set(-16,4.5,-23);pole.castShadow=true;world.add(pole);
+const flagCv=document.createElement('canvas');flagCv.width=300;flagCv.height=180;
+{const g=flagCv.getContext('2d');g.fillStyle='#006a4e';g.fillRect(0,0,300,180);
+ g.fillStyle='#f42a41';g.beginPath();g.arc(135,90,58,0,7);g.fill();}
+const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.6),
+  new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(flagCv),side:THREE.DoubleSide}));
+flag.position.set(-14.6,8,-23);world.add(flag);
+// বাড়িঘর
+const homeColors=[0xf6d8a8,0xe8b4a0,0xcfe0c3,0xf2e6c9,0xd9c6e8,0xf7c8c8,0xbfe0dd];
+const homes=[[-14,32],[-24,26],[-14,8],[-26,-2],[-15,-12],[14,34],[16,6],[15,-14],[16,-30],[-34,14],[-36,-16],[24,44],[-30,42]];
+homes.forEach(([x,z],i)=>building(x,z,rand(7,10),rand(6,8),rand(4.5,9),homeColors[i%homeColors.length],rand(-.12,.12)));
+// দূরের শহরের আকাশরেখা
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2,r=rand(105,135);
+  const b=box(rand(10,18),rand(16,44),rand(10,16),[0xcfd8dc,0xe8dcc8,0xd8c8b8][i%3],Math.cos(a)*r,0,Math.sin(a)*r);
+  b.position.y=b.geometry.parameters.height/2;b.castShadow=false;world.add(b);}
+// বাজার: দোকানের সারি
+const shopNames=['মায়ের দোয়া স্টোর','রহিমের চায়ের দোকান','সবুজ মুদি ঘর','নদী ফার্মেসি','বইঘর','মিষ্টির দোকান'];
+shopNames.forEach((name,i)=>{
+  const x=-34+i*7.4,z=26.5;
+  const g=new THREE.Group();g.position.set(x,0,z);
+  g.add(box(6.6,4.2,5,[0xfdeec9,0xd7ecd7,0xfbe3e3,0xe3ecfb,0xfff3d6,0xf3e8fd][i],0,2.1,0));
+  const awn=box(7,.18,2.6,[0xc0392b,0x1d9e6b,0xe67e22,0x2471a3,0x7d3c98,0xb03a5b][i],0,3.5,-3.4);
+  awn.rotation.x=.32;g.add(awn);
+  g.add(box(5.6,1.1,1.4,0x8a5a33,0,.75,-3.1)); // কাউন্টার
+  for(let k=0;k<5;k++)g.add(box(.7,.55,.7,[0xe74c3c,0xf39c12,0x27ae60,0xf1c40f,0x9b59b6][k],-2.2+k*1.1,1.6,-3.1));
+  const s=sign(name,6.2,1.35,'#123f2e','#ffd98a');s.position.set(0,4.9,-2.2);s.rotation.y=Math.PI;g.add(s);
+  world.add(g);colliders.push({x,z,r:4.4});
+});
+// গাছ (ইনস্ট্যান্সড)
+{
+  const trunkG=new THREE.CylinderGeometry(.22,.34,2.6,7),leafG=new THREE.SphereGeometry(1.9,10,8);
+  const spots=[];
+  for(let i=0;i<130;i++){const x=rand(-62,62),z=rand(-62,62);
+    if(Math.abs(x)<7||Math.abs(z-18)<6||Math.abs(z+24)<5.5||(x>29&&x<47))continue;
+    if(colliders.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+2))continue;
+    spots.push([x,z,rand(.8,1.5)]);}
+  const trunks=new THREE.InstancedMesh(trunkG,MAT(0x6b4a2f,1),spots.length);
+  const leaves=new THREE.InstancedMesh(leafG,MAT(0x3e7d3a,1),spots.length);
+  const m4=new THREE.Matrix4();
+  spots.forEach(([x,z,s],i)=>{
+    m4.makeScale(s,s,s).setPosition(x,1.3*s,z);trunks.setMatrixAt(i,m4);
+    m4.makeScale(s,s*1.15,s).setPosition(x,(2.6+1.5)*s,z);leaves.setMatrixAt(i,m4);});
+  trunks.castShadow=leaves.castShadow=true;world.add(trunks,leaves);
+}
+// রিকশা
+function rickshaw(x,z,ry,color=0x1d9e6b){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+  g.add(box(1.5,.5,1.1,color,0,.95,-.4));
+  g.add(box(1.5,1.1,.18,0xf39c12,0,1.55,-.95));
+  const hood=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,1.5,12,1,true,0,Math.PI),
+    new THREE.MeshStandardMaterial({color:0xe67e22,side:THREE.DoubleSide,roughness:.8}));
+  hood.rotation.z=Math.PI/2;hood.rotation.y=Math.PI/2;hood.position.set(0,1.35,-.55);g.add(hood);
+  const wheelG=new THREE.TorusGeometry(.42,.07,8,18);
+  [[-.8,-.5],[.8,-.5],[0,1.05]].forEach(([wx,wz])=>{
+    const w=new THREE.Mesh(wheelG,MAT(0x222222,.6));w.position.set(wx,.42,wz);w.castShadow=true;g.add(w);});
+  g.add(box(.12,.12,1.3,0x555555,0,.75,.55));
+  world.add(g);return g;
+}
+rickshaw(6.5,12,.2);rickshaw(-6.5,-6,-.15,0xc0392b);rickshaw(6.8,30,.1,0x2471a3);
+// বাতির খুঁটি (রাস্তার পাশে)
+const lampHeads=[];
+for(let z=-48;z<=48;z+=16)for(const x of[-5.6,5.6]){
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,5.4),MAT(0x3f4a4a,.5));
+  p.position.set(x,2.7,z);p.castShadow=true;world.add(p);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),
+    new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0x000000}));
+  head.position.set(x,5.5,z);world.add(head);lampHeads.push(head);
+}
+// প্রকল্পের জায়গা: খালপাড়ের খালি জমি
+const projectSite=new THREE.Group();projectSite.position.set(22,0,-6);world.add(projectSite);
+{
+  const plot=new THREE.Mesh(new THREE.PlaneGeometry(13,13),MAT(0xa08b62,1));
+  plot.rotation.x=-Math.PI/2;plot.position.y=.05;plot.receiveShadow=true;projectSite.add(plot);
+  const s=sign('উন্নয়ন প্রকল্পের জমি',7.5,1.8,'#7d6608','#fff','খালপাড় পাড়া কমিটি');
+  s.position.set(0,2.6,6.8);s.rotation.y=Math.PI;projectSite.add(s);
+  projectSite.add(box(.18,2.6,.18,0x6b4a2f,-3,1.3,6.8));projectSite.add(box(.18,2.6,.18,0x6b4a2f,3,1.3,6.8));
+}
+const projectGroup=new THREE.Group();projectGroup.position.copy(projectSite.position);world.add(projectGroup);
+function buildProjectVisual(kind,qualityGood=true){
+  projectGroup.clear();
+  if(kind==='park'){
+    const lawn=new THREE.Mesh(new THREE.PlaneGeometry(12.6,12.6),MAT(qualityGood?0x4e9e4e:0x7a9e5e,1));
+    lawn.rotation.x=-Math.PI/2;lawn.position.y=.09;lawn.receiveShadow=true;projectGroup.add(lawn);
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;
+      projectGroup.add(box(2.2,.5,.7,0x8a5a33,Math.cos(a)*4,.45,Math.sin(a)*4,-a));}
+    for(let i=0;i<(qualityGood?8:4);i++){const x=rand(-5,5),z=rand(-5,5);
+      const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,7),MAT(0x6b4a2f,1));
+      t.position.set(x,1.1,z);t.castShadow=true;projectGroup.add(t);
+      const l=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),MAT(0x3e7d3a,1));
+      l.position.set(x,3.4,z);l.castShadow=true;projectGroup.add(l);}
+    const s=sign('শহীদ মিনার শিশু পার্ক',8,1.9,'#0e6b45','#fff','সবার জন্য উন্মুক্ত');
+    s.position.set(0,3,6.8);s.rotation.y=Math.PI;projectGroup.add(s);
+  }else if(kind==='solar'){
+    for(let i=0;i<(qualityGood?6:3);i++){const x=-5+i*2.05;
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,4.6),MAT(0x3f4a4a,.5));
+      p.position.set(x,2.3,0);p.castShadow=true;projectGroup.add(p);
+      const panel=box(1.7,.1,1.1,0x1a3a6b,x,4.85,0);panel.rotation.x=-.5;projectGroup.add(panel);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),
+        new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffdf8a,emissiveIntensity:.7}));
+      head.position.set(x,4.45,.4);projectGroup.add(head);}
+    const s=sign('সৌরবাতি প্রকল্প',8,1.9,'#7d6608','#fff','পরিষ্কার শক্তি, নিরাপদ পথ');
+    s.position.set(0,3,6.8);s.rotation.y=Math.PI;projectGroup.add(s);
+  }else if(kind==='library'){
+    const b=box(9,4.6,7,0xfdf3d8,0,2.3,-1);projectGroup.add(b);
+    projectGroup.add(box(9.8,.5,7.8,0x1d9e6b,0,4.85,-1));
+    const s=sign('পাড়া পাঠাগার',8,1.9,'#14532d','#ffd98a','বই পড়ুন, এগিয়ে যান');
+    s.position.set(0,3.6,2.6);projectGroup.add(s);
+    projectGroup.add(box(1.6,2.8,.2,0x5b3a24,0,1.4,2.55));
+    colliders.push({x:22,z:-7,r:5.4});
+  }
+}
+/* ---------- দ্বিতীয় ধাপ: নতুন ভবন ---------- */
+// স্বাস্থ্যকেন্দ্র (পশ্চিমে)
+building(-42,-34,14,9,7,0xffffff,0,0xc0392b);
+{const s=sign('খালপাড় স্বাস্থ্যকেন্দ্র',11,2.2,'#c0392b','#ffffff','জরুরি সেবা ২৪ ঘণ্টা');
+ s.position.set(-42,5.6,-29.4);world.add(s);
+ const cross1=box(1.8,.55,.2,0xc0392b,-42,3.6,-29.4),cross2=box(.55,1.8,.2,0xc0392b,-42,3.6,-29.4);
+ world.add(cross1,cross2);}
+// স্টার্টআপ অফিস (উত্তরে)
+building(14,-44,13,9,10,0xd6eaf8,0,0x2471a3);
+{const s=sign('নদী টেক স্টার্টআপ',10,2.1,'#1a5276','#ffffff','প্রোগ্রামিং · উদ্ভাবন · চাকরি');
+ s.position.set(14,8.2,-39.4);world.add(s);}
+// সংবাদ অফিস (খালের পূর্বে, দক্ষিণে)
+building(54,40,12,8,7,0xfdf2e9,0,0x7d6608);
+{const s=sign('খালপাড় বার্তা',9.5,2,'#7d6608','#ffffff','সত্যের সন্ধানে প্রতিদিন');
+ s.position.set(54,5.4,35.9);world.add(s);}
+// কৃষি খামার (খালের পূর্বে, উত্তরে): ধানক্ষেতের সারি
+const farmGroup=new THREE.Group();farmGroup.position.set(55,0,-30);world.add(farmGroup);
+{
+  const field=new THREE.Mesh(new THREE.PlaneGeometry(17,20),MAT(0x7fae4c,1));
+  field.rotation.x=-Math.PI/2;field.position.y=.05;field.receiveShadow=true;farmGroup.add(field);
+  for(let r=0;r<9;r++)for(let c=0;c<7;c++){
+    const crop=new THREE.Mesh(new THREE.ConeGeometry(.42,1.15,6),
+      MAT([0x4e9e4e,0x66bb4e,0x8bc34a][(r+c)%3],1));
+    crop.position.set(-7.2+c*2.4,.58,-8.4+r*2.1);crop.castShadow=true;farmGroup.add(crop);}
+  const s=sign('সবুজ খামার',7.5,1.8,'#2e7d32','#ffffff','ধান · সবজি · মাছ');
+  s.position.set(0,2.8,10.6);s.rotation.y=Math.PI;farmGroup.add(s);
+  farmGroup.add(box(.18,2.8,.18,0x6b4a2f,-3,1.4,10.6));
+  farmGroup.add(box(.18,2.8,.18,0x6b4a2f,3,1.4,10.6));
+  // পুকুর
+  const pond=new THREE.Mesh(new THREE.CircleGeometry(3.4,22),
+    new THREE.MeshStandardMaterial({color:0x3d7ea6,roughness:.15,metalness:.3}));
+  pond.rotation.x=-Math.PI/2;pond.position.set(55,.08,-14);world.add(pond);
+}
+// দ্বিতীয় প্রকল্পের দৃশ্য (পরে তৈরি হয়)
+const project2Group=new THREE.Group();world.add(project2Group);
+function buildProject2Visual(kind){
+  project2Group.clear();
+  if(kind==='hospital'){ // স্বাস্থ্যকেন্দ্রের নতুন শাখা
+    const wing=box(10,6,8,0xfef9e7,-42,3,-20);project2Group.add(wing);
+    project2Group.add(box(10.8,.5,8.8,0x1d9e6b,-42,6.25,-20));
+    const s=sign('মা ও শিশু শাখা',8.5,1.9,'#0e6b45','#ffffff','নতুন ভবন · সবার জন্য');
+    s.position.set(-42,4.6,-15.9);project2Group.add(s);
+    colliders.push({x:-42,z:-20,r:6});
+  }else if(kind==='road'){ // নতুন পাকা রাস্তা ও বাতি
+    const fresh=new THREE.Mesh(new THREE.PlaneGeometry(9,120),MAT(0x2b2f33,.9));
+    fresh.rotation.x=-Math.PI/2;fresh.position.set(0,.07,0);fresh.receiveShadow=true;
+    project2Group.add(fresh);
+    for(let z=-45;z<=45;z+=15){
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,5.4),MAT(0x3f4a4a,.5));
+      p.position.set(0,2.7,z);p.castShadow=true;project2Group.add(p);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),
+        new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffdf8a,emissiveIntensity:.8}));
+      head.position.set(0,5.5,z);project2Group.add(head);}
+    const s=sign('নতুন পাকা সড়ক',8,1.9,'#14532d','#ffd98a','খালপাড় উন্নয়ন প্রকল্প');
+    s.position.set(7.5,3,44);s.rotation.y=-.4;project2Group.add(s);
+  }else if(kind==='trees'){ // রাস্তার দুই পাশে গাছের সারি
+    for(let z=-48;z<=48;z+=8)for(const x of[-7.5,7.5]){
+      if(Math.abs(z-18)<5)continue;
+      const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,2.8,7),MAT(0x6b4a2f,1));
+      t.position.set(x,1.4,z);t.castShadow=true;project2Group.add(t);
+      const l=new THREE.Mesh(new THREE.SphereGeometry(2,10,8),MAT(0x2e8b3a,1));
+      l.position.set(x,4.3,z);l.castShadow=true;project2Group.add(l);}
+    const s=sign('সবুজ সড়ক',8,1.9,'#0e6b45','#ffffff','গাছ লাগান, প্রাণ বাঁচান');
+    s.position.set(10.5,3,-44);s.rotation.y=.4;project2Group.add(s);
+  }
+}
+// ময়লার স্তূপ (পরিষ্কার মিশন)
+const trashItems=[];
+for(let i=0;i<8;i++){
+  const g=new THREE.Group();
+  const x=rand(26.5,30),z=-34+i*9+rand(-2,2);
+  g.position.set(x,0,z);
+  for(let k=0;k<4;k++){const t=box(rand(.4,.8),rand(.25,.5),rand(.4,.8),
+    [0xb8b0a0,0x8a8f7a,0xc9a86a,0x7a8a99][k],rand(-.5,.5),.22,rand(-.5,.5),rand(0,3));g.add(t);}
+  const marker=new THREE.Mesh(new THREE.ConeGeometry(.32,.8,4),
+    new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xaa7700,emissiveIntensity:.6}));
+  marker.position.y=1.7;marker.rotation.x=Math.PI;g.add(marker);g.userData.marker=marker;
+  world.add(g);trashItems.push(g);
+}
+// বই (স্কুল মিশন)
+const bookItems=[];
+[[-8,-20],[-24,-18],[4,-16]].forEach(([x,z])=>{
+  const g=new THREE.Group();g.position.set(x,0,z);
+  g.add(box(.62,.16,.46,0xc0392b,0,.75,0,.4));
+  g.add(box(.56,.1,.4,0xffffff,0,.86,0,.4));
+  const marker=new THREE.Mesh(new THREE.ConeGeometry(.3,.75,4),
+    new THREE.MeshStandardMaterial({color:0x7fd4ff,emissive:0x2266aa,emissiveIntensity:.7}));
+  marker.position.y=1.9;marker.rotation.x=Math.PI;g.add(marker);g.userData.marker=marker;
+  world.add(g);bookItems.push(g);
+});
+// বৃষ্টি (বর্ষা)
+const rainGeo=new THREE.BufferGeometry();
+{const pts=[];for(let i=0;i<1600;i++)pts.push(rand(-60,60),rand(0,42),rand(-60,60));
+ rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));}
+const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xcfe8ff,size:.16,transparent:true,opacity:.75}));
+rain.visible=settings.rain;scene.add(rain);
+
+/* ---------- মানুষ চরিত্র (অ্যানিমেশনসহ) ---------- */
+function makePerson({skin=0x9c6b4a,shirt=0x1d9e6b,pants=0x2c3e50,hair=0x1a120b,scale=1,sari=null}={}){
+  const g=new THREE.Group();
+  const parts={};
+  const legL=box(.24,.78,.26,sari||pants,-.16,.39,0),legR=box(.24,.78,.26,sari||pants,.16,.39,0);
+  legL.geometry.translate(0,-.3,0);legL.position.y=.72;
+  legR.geometry.translate(0,-.3,0);legR.position.y=.72;
+  const torso=box(.62,.78,.36,sari||shirt,0,1.12,0);
+  const armL=box(.18,.68,.2,sari||shirt,-.42,1.18,0),armR=box(.18,.68,.2,sari||shirt,.42,1.18,0);
+  armL.geometry.translate(0,-.26,0);armL.position.y=1.44;
+  armR.geometry.translate(0,-.26,0);armR.position.y=1.44;
+  const handL=box(.16,.18,.16,skin,0,-.62,0),handR=box(.16,.18,.16,skin,0,-.62,0);
+  armL.add(handL);armR.add(handR);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,18,14),MAT(skin,.65));
+  head.position.y=1.86;head.castShadow=true;
+  const hairM=new THREE.Mesh(new THREE.SphereGeometry(.315,18,12,0,Math.PI*2,0,Math.PI*.55),MAT(hair,.95));
+  hairM.position.y=1.9;hairM.castShadow=true;
+  g.add(legL,legR,torso,armL,armR,head,hairM);
+  g.scale.setScalar(scale);
+  g.userData.parts={legL,legR,armL,armR,head,torso};
+  g.userData.walkPhase=rand(0,6);
+  return g;
+}
+function animatePerson(p,speed,dt){
+  const u=p.userData,pt=u.parts;
+  if(speed>.15){u.walkPhase+=dt*speed*2.6;
+    const s=Math.sin(u.walkPhase)*clamp(speed/4,.35,1)*.75;
+    pt.legL.rotation.x=s;pt.legR.rotation.x=-s;pt.armL.rotation.x=-s*.8;pt.armR.rotation.x=s*.8;
+  }else{pt.legL.rotation.x*=.85;pt.legR.rotation.x*=.85;
+    pt.armL.rotation.x=Math.sin(performance.now()*.0016+u.walkPhase)*.06;
+    pt.armR.rotation.x=-pt.armL.rotation.x;}
+}
+
+/* ---------- খেলোয়াড় ---------- */
+const player=makePerson({shirt:0xffffff,pants:0x1a5276,scale:.82}); // শিশু: সাদা শার্ট, নীল প্যান্ট
+player.position.set(0,0,26);scene.add(player);
+let playerYaw=Math.PI,camYaw=Math.PI,camPitch=.32,firstPerson=false;
+const keys={};let joyVec={x:0,y:0},touchRun=false;
+let mode='title'; // title | cine | play | dialog | panel
+let paused=false;
+
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(mode==='play'){
+    if(e.code==='KeyE')tryInteract();
+    if(e.code==='KeyC')toggleCamera();
+    if(e.code==='KeyM')toast('মানচিত্র: হলুদ বিন্দু আপনি, সবুজ স্কুল, নীল খাল, লাল বাজার।');
+    if(e.code==='Escape')openPause();
+  }else if(e.code==='Escape'&&mode==='panel')closePanel();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+// মাউস দিয়ে দেখা (টেনে ঘোরানো + ক্লিকে পয়েন্টার লক)
+let dragging=false,lastMX=0,lastMY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastMX=e.clientX;lastMY=e.clientY;});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{
+  if(mode!=='play')return;
+  if(document.pointerLockElement===renderer.domElement){
+    camYaw-=e.movementX*.0026*settings.sensitivity;
+    camPitch=clamp(camPitch+e.movementY*.0022*settings.sensitivity,-.15,1.15);
+  }else if(dragging){
+    camYaw-=(e.clientX-lastMX)*.005*settings.sensitivity;
+    camPitch=clamp(camPitch+(e.clientY-lastMY)*.004*settings.sensitivity,-.15,1.15);
+    lastMX=e.clientX;lastMY=e.clientY;
+  }
+});
+renderer.domElement.addEventListener('dblclick',()=>{
+  if(mode==='play')renderer.domElement.requestPointerLock?.();
+});
+function toggleCamera(){
+  firstPerson=!firstPerson;
+  player.visible=!firstPerson;
+  $('crosshair').classList.toggle('hidden',!firstPerson);
+  toast(firstPerson?'প্রথম-ব্যক্তি ক্যামেরা (নিজের চোখে)':'তৃতীয়-ব্যক্তি ক্যামেরা (পেছন থেকে)');
+}
+// টাচ জয়স্টিক
+if('ontouchstart'in window)document.body.classList.add('touch');
+{
+  const joy=$('joy'),knob=$('joyKnob');let joyId=null;
+  joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);moveJoy(e);});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+  const end=e=>{if(e.pointerId===joyId){joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)';}};
+  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+  function moveJoy(e){const r=joy.getBoundingClientRect();
+    let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+    const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}
+    joyVec={x:dx,y:dy};knob.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;}
+  $('btnInteract').addEventListener('click',()=>{if(mode==='play')tryInteract();});
+  $('btnCam').addEventListener('click',()=>{if(mode==='play')toggleCamera();});
+  $('btnRun').addEventListener('pointerdown',()=>touchRun=true);
+  $('btnRun').addEventListener('pointerup',()=>touchRun=false);
+}
+
+/* ---------- NPC ---------- */
+const npcs=[];
+function addNPC(name,role,x,z,opts,path){
+  const p=makePerson(opts);p.position.set(x,0,z);scene.add(p);
+  const npc={name,role,mesh:p,path:path||null,wp:0,speed:rand(1,1.5)};
+  npcs.push(npc);return npc;
+}
+const teacher=addNPC('রুমানা আপা','প্রধান শিক্ষক',-16,-22,{sari:0x7d3c98,scale:.98});
+const mother=addNPC('মা','আপনার মা',-11,30,{sari:0xc0392b,scale:.96});
+const shopkeeper=addNPC('রহিম চাচা','চায়ের দোকানদার',-27,22.5,{shirt:0xe67e22,pants:0x6b4a2f});
+const elder=addNPC('করিম দাদা','পাড়ার প্রবীণ',20,12,{shirt:0xecf0f1,pants:0x7f8c8d,hair:0xdddddd});
+const contractor=addNPC('সেলিম','ঠিকাদার',22,2,{shirt:0x2c3e50,pants:0x1a1a2e});
+addNPC('ফাতেমা','সহপাঠী',-12,-20,{sari:0x1d9e6b,scale:.8},[[-12,-20],[-20,-20],[-20,-14],[-12,-14]]);
+addNPC('তানভীর','সহপাঠী',8,20,{shirt:0xf1c40f,pants:0x2471a3,scale:.8},[[8,20],[8,-8],[-8,-8],[-8,20]]);
+addNPC('শারমিন খালা','বাজারের ক্রেতা',-18,21,{sari:0xe91e63,scale:.95},[[-30,21],[-4,21],[-4,15],[-30,15]]);
+addNPC('জসিম','রিকশাচালক',6,10,{shirt:0x16a085,pants:0x5d4037},[[6,10],[6,40],[-6,40],[-6,10]]);
+const doctorNPC=addNPC('ডা. নুসরাত','চিকিৎসক',-42,-26,{shirt:0xffffff,pants:0x5d6d7e,scale:.97});
+const farmerNPC=addNPC('আব্দুল চাচা','কৃষক',49,-19,{shirt:0x7fae4c,pants:0x6b4a2f});
+const founderNPC=addNPC('রিয়া','স্টার্টআপ উদ্যোক্তা',14,-36,{sari:0x2471a3,scale:.96});
+const reporterNPC=addNPC('হাসান','সাংবাদিক',54,33,{shirt:0xf39c12,pants:0x2c3e50});
+
+/* ---------- HUD / বার্তা ---------- */
+let toastTimer=null;
+function toast(msg,ms=3400){
+  const t=$('toast');t.textContent=msg;t.classList.remove('hidden');t.style.opacity=1;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.style.opacity=0;
+    setTimeout(()=>t.classList.add('hidden'),420);},ms);
+}
+function newsFlash(text){
+  $('newsText').textContent='সংবাদ: '+text+'   ·   খালপাড় বার্তা   ·   '+text;
+  $('news').classList.remove('hidden');
+  setTimeout(()=>$('news').classList.add('hidden'),30000);
+}
+const MISSIONS={
+  school:{title:'অধ্যায় ১ · প্রথম স্কুলের দিন',body:'স্কুলের সামনে রুমানা আপার সঙ্গে কথা বলুন।'},
+  books:{title:'অধ্যায় ১ · হারানো বই',body:'পাড়ায় ছড়িয়ে থাকা ৩টি বই খুঁজে রুমানা আপাকে ফেরত দিন।'},
+  cleanup:{title:'অধ্যায় ১ · খাল বাঁচাও',body:'করিম দাদার সঙ্গে কথা বলে খালপাড়ের ময়লা পরিষ্কার করুন।'},
+  project:{title:'অধ্যায় ১ · পাড়ার উন্নয়ন',body:'খালি জমির পাশে করিম দাদা ও ঠিকাদার সেলিমের সঙ্গে কথা বলুন।'},
+  career:{title:'অধ্যায় ২ · পেশা বেছে নিন',body:'বড় হয়ে কোন পথে দেশের সেবা করবেন, সিদ্ধান্ত নিন।'},
+  careerTask:{title:'অধ্যায় ২ · প্রথম দায়িত্ব',body:'আপনার পেশার প্রথম কাজটি সম্পন্ন করুন।'},
+  flood:{title:'অধ্যায় ৩ · বন্যার দিনে',body:'বৃষ্টিতে খাল উপচে পড়েছে। ৩টি পরিবারের কাছে ত্রাণ পৌঁছে দিন।'},
+  project2:{title:'অধ্যায় ৩ · বড় প্রকল্প',body:'করিম দাদার সঙ্গে কথা বলে পাড়ার বড় প্রকল্প বেছে নিন।'},
+  done:{title:'অধ্যায় শেষ',body:'পাড়ায় ঘুরুন, পেশা বদলান, বা আবার শুরু করুন।'}
+};
+function refreshHUD(){
+  $('stAge').textContent=bn(S.age);
+  $('stMoney').textContent='৳'+bn(S.money);
+  $('stXp').textContent=bn(S.xp);
+  $('stTrust').textContent=bn(S.trust)+'%';
+  $('stEnergy').textContent=bn(S.energy);
+  const m=MISSIONS[S.stage]||MISSIONS.done;
+  $('mTitle').textContent=m.title;$('mBody').textContent=m.body;
+  let prog='';
+  if(S.stage==='books')prog='বই পাওয়া গেছে: '+bn(S.books)+' / ৩';
+  if(S.stage==='cleanup')prog='ময়লা পরিষ্কার: '+bn(S.trash)+' / ৮';
+  if(S.stage==='careerTask')prog='কাজের অগ্রগতি: '+bn(S.careerDone)+' / ৩';
+  if(S.stage==='flood')prog='ত্রাণ পৌঁছেছে: '+bn(S.relief)+' / ৩ পরিবার';
+  $('mProg').textContent=prog;
+}
+function gain(xp,money,trust,msg){
+  S.xp+=xp;S.money=Math.max(0,S.money+money);S.trust=clamp(S.trust+trust,0,100);
+  refreshHUD();if(msg)toast(msg);
+  if(xp>0)sndOk();
+}
+/* ---------- সংলাপ ---------- */
+function dialog(who,text,choices){
+  mode='dialog';
+  $('dlgWho').textContent=who;$('dlgText').textContent=text;
+  const boxEl=$('dlgChoices');boxEl.innerHTML='';
+  choices.forEach(c=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=c.label;
+    b.onclick=()=>{beep(520,.07);c.fn&&c.fn();};
+    boxEl.appendChild(b);
+  });
+  $('dialog').classList.remove('hidden');
+}
+function closeDialog(){$('dialog').classList.add('hidden');if(mode==='dialog')mode='play';}
+/* ---------- প্যানেল ---------- */
+function panel(title,html,buttons){
+  mode='panel';$('panelTitle').textContent=title;$('panelBody').innerHTML=html;
+  const bb=$('panelBtns');bb.innerHTML='';
+  buttons.forEach(b=>{const btn=document.createElement('button');
+    btn.className='btn'+(b.cls?' '+b.cls:'');btn.textContent=b.label;
+    btn.onclick=()=>b.fn();bb.appendChild(btn);});
+  $('panel').classList.remove('hidden');
+}
+function closePanel(){$('panel').classList.add('hidden');if(mode==='panel')mode=playing?'play':'title';}
+let playing=false;
+
+/* ---------- মিথস্ক্রিয়া ও মিশন ---------- */
+function nearestInteractable(){
+  const p=player.position;let best=null,bd=3.4;
+  const consider=(obj,label,fn)=>{const d=dist2(p,obj.position||obj);
+    if(d<bd){bd=d;best={label,fn};}};
+  npcs.forEach(n=>consider(n.mesh,n.name+'-এর সঙ্গে কথা বলুন',()=>talkTo(n)));
+  if(S.stage==='books')bookItems.forEach((b,i)=>{if(b.visible)
+    consider(b,'বইটি তুলুন',()=>{b.visible=false;S.books++;sndPick();
+      gain(10,0,0,'বই পেয়েছেন! ('+bn(S.books)+'/৩)');
+      if(S.books>=3)toast('সব বই পাওয়া গেছে। রুমানা আপার কাছে ফিরে যান।',4200);
+      refreshHUD();saveGame(true);});});
+  if(S.stage==='cleanup'&&S.flags.cleanupStarted)trashItems.forEach(t=>{if(t.visible)
+    consider(t,'ময়লা পরিষ্কার করুন',()=>{t.visible=false;S.trash++;sndPick();
+      S.energy=clamp(S.energy-4,0,100);
+      const clean=S.trash/8;
+      canalWater.material.color.setHSL(.42,.45,.26+clean*.16);
+      gain(8,0,1,'পরিষ্কার হয়েছে ('+bn(S.trash)+'/৮)। খালের পানি ধীরে ধীরে পরিষ্কার হচ্ছে।');
+      if(S.trash>=8)finishCleanup();
+      refreshHUD();saveGame(true);syncShared({type:'cleanup',value:S.trash});});});
+  if(S.stage==='careerTask'||S.stage==='flood'){
+    careerSpots.forEach((s,i)=>{if(!s.done)consider(s.mesh,s.label,()=>doCareerSpot(i));});
+  }
+  return best;
+}
+function tryInteract(){const it=nearestInteractable();if(it)it.fn();}
+
+function talkTo(n){
+  const stage=S.stage;
+  if(n===teacher){
+    if(stage==='career'){closeDialog();chapterTransition();return;}
+    if(stage==='school'){
+      dialog('রুমানা আপা','আসসালামু আলাইকুম, আরিফ! আজ তোমার প্রথম স্কুলের দিন। কিন্তু একটা সমস্যা — লাইব্রেরির তিনটি বই পাড়ায় হারিয়ে গেছে। খুঁজে এনে দেবে?',[
+        {label:'অবশ্যই আপা, আমি খুঁজে আনছি।',fn:()=>{closeDialog();S.stage='books';
+          gain(15,0,2,'নতুন লক্ষ্য: ৩টি বই খুঁজুন। নীল চিহ্ন দেখে এগিয়ে যান।');refreshHUD();saveGame(true);}},
+        {label:'আপা, বই পড়লে কী লাভ?',fn:()=>dialog('রুমানা আপা','বই মানুষকে বড় করে, আরিফ। যে শিশু আজ পড়ে, সে-ই কাল দেশ গড়ে। যাও, বইগুলো খুঁজে আনো।',[
+          {label:'বুঝেছি আপা, যাচ্ছি।',fn:()=>{closeDialog();S.stage='books';gain(10,0,1,'নতুন লক্ষ্য: ৩টি বই খুঁজুন।');refreshHUD();saveGame(true);}}])}
+      ]);return;
+    }
+    if(stage==='books'&&S.books>=3){
+      dialog('রুমানা আপা','সব বই ফিরে পেয়েছি! তুমি সত্যিই দায়িত্বশীল। এবার একটা ছোট্ট প্রশ্ন — ৭ + ৫ = কত?',[
+        {label:'১১',fn:()=>dialog('রুমানা আপা','আরেকবার ভাবো তো… ৭-এর সঙ্গে ৫ যোগ করলে?',[
+          {label:'১২',fn:()=>finishSchool()},{label:'১০',fn:()=>dialog('রুমানা আপা','হলো না। আঙুলে গুনে দেখো — উত্তর ১২। মনে থাকবে তো?',[
+            {label:'মনে থাকবে, আপা।',fn:()=>finishSchool()}])}])},
+        {label:'১২',fn:()=>finishSchool()},
+        {label:'১৩',fn:()=>dialog('রুমানা আপা','কাছাকাছি গেছো! সঠিক উত্তর ১২। ভুল থেকেই শেখা হয়।',[
+          {label:'ধন্যবাদ আপা।',fn:()=>finishSchool()}])}
+      ]);return;
+    }
+    dialog('রুমানা আপা','মন দিয়ে পড়াশোনা করো, আরিফ। জ্ঞানই সবচেয়ে বড় সম্পদ।',[
+      {label:'জি আপা।',fn:closeDialog}]);return;
+  }
+  if(n===mother){
+    dialog('মা','বাবা, স্কুলে মন দিয়ো, মানুষের উপকার কোরো। আর খালপাড়ে খেলতে গেলে সাবধানে থেকো — ওখানে অনেক ময়লা জমেছে।',[
+      {label:'ঠিক আছে মা।',fn:()=>{closeDialog();S.energy=clamp(S.energy+20,0,100);refreshHUD();toast('মায়ের দোয়ায় শক্তি ফিরে পেলেন।');}},
+      {label:'মা, আমি বড় হয়ে দেশের জন্য কিছু করব।',fn:()=>dialog('মা','ইনশাআল্লাহ বাবা। বড় স্বপ্ন দেখো, কিন্তু ছোট ছোট ভালো কাজ দিয়েই শুরু হয়।',[
+        {label:'মনে রাখব মা।',fn:()=>{closeDialog();gain(5,0,1);}}])}
+    ]);return;
+  }
+  if(n===elder){
+    if(stage==='cleanup'&&!S.flags.cleanupStarted){
+      dialog('করিম দাদা','দেখছো আরিফ, খালটা ময়লায় ভরে গেছে। পানি পচে গন্ধ ছড়াচ্ছে, মাছ মরে যাচ্ছে। আমরা পাড়ার সবাই মিলে পরিষ্কার করতে চাই। তুমি সাহায্য করবে?',[
+        {label:'করব দাদা। কোথা থেকে শুরু করব?',fn:()=>{closeDialog();S.flags.cleanupStarted=true;
+          gain(10,0,2,'খালপাড়ের হলুদ চিহ্নের ময়লাগুলো পরিষ্কার করুন (E চাপুন)।');refreshHUD();saveGame(true);}},
+        {label:'এটা তো বড়দের কাজ…',fn:()=>dialog('করিম দাদা','দেশটা সবার, বাবা। ছোট হাতেও বড় কাজ হয়। একটু সাহায্য করলেই খালটা আবার হাসবে।',[
+          {label:'ঠিক আছে দাদা, আমি আছি।',fn:()=>{closeDialog();S.flags.cleanupStarted=true;gain(8,0,1,'ময়লা পরিষ্কার শুরু করুন।');refreshHUD();saveGame(true);}}])}
+      ]);return;
+    }
+    if(stage==='project'&&!S.project){
+      dialog('করিম দাদা','পাড়া কমিটি খালি জমিটায় একটা উন্নয়ন প্রকল্পের জন্য ৳৫০,০০০ বরাদ্দ পেয়েছে। তুমি এখন বড় হয়েছো — কোনটা করা উচিত বলে মনে করো?',[
+        {label:'শিশু পার্ক — খেলার জায়গা আর গাছ',fn:()=>chooseProject('park')},
+        {label:'সৌরবাতি — রাতে নিরাপদ পথ',fn:()=>chooseProject('solar')},
+        {label:'পাড়া পাঠাগার — বই আর পড়ার ঘর',fn:()=>chooseProject('library')}
+      ]);return;
+    }
+    if(stage==='project2'&&!S.project2){
+      dialog('করিম দাদা','বন্যার পর পাড়া কমিটি বড় প্রকল্পের বরাদ্দ পেয়েছে। কোনটা করলে পাড়ার সবচেয়ে বেশি উপকার হবে বলে মনে করো?',[
+        {label:'মা ও শিশু হাসপাতাল শাখা — স্বাস্থ্যসেবা',fn:()=>chooseProject2('hospital')},
+        {label:'নতুন পাকা সড়ক ও বাতি — যাতায়াত ও নিরাপত্তা',fn:()=>chooseProject2('road')},
+        {label:'সবুজ সড়ক — গাছ, ছায়া ও পরিষ্কার বাতাস',fn:()=>chooseProject2('trees')}
+      ]);return;
+    }
+    dialog('করিম দাদা','আমাদের সময়ে এই খালে নৌকা চলত। তোমাদের হাতেই এখন পাড়াটার ভবিষ্যৎ।',[
+      {label:'দোয়া করবেন দাদা।',fn:closeDialog}]);return;
+  }
+  if(n===contractor){
+    if(stage==='project'&&S.project&&!S.projectChoice){
+      dialog('সেলিম (ঠিকাদার)','শোনো, প্রকল্পের টাকা থেকে কিছুটা "ব্যবস্থা" করে নিলে তুমিও পাবে, আমিও পাব। কেউ জানবে না। কাজটা একটু হালকা মানের হবে, এই যা। কী বলো?',[
+        {label:'না। জনগণের টাকা জনগণের কাজেই লাগবে।',fn:()=>finishProject(true)},
+        {label:'…ঠিক আছে, কেউ যেন না জানে।',fn:()=>finishProject(false)}
+      ]);return;
+    }
+    dialog('সেলিম (ঠিকাদার)','কাজ থাকলে ডেকো। আমি সবসময় তৈরি।',[{label:'আচ্ছা।',fn:closeDialog}]);return;
+  }
+  if(n===shopkeeper){
+    dialog('রহিম চাচা','আরে আরিফ! চা খাবে? বাজারে আজ ইলিশ এসেছে, দাম একটু চড়া। তোমার মা কেমন আছেন?',[
+      {label:'ভালো আছেন চাচা। এক কাপ চা দিন। (৳১০)',fn:()=>{closeDialog();
+        if(S.money>=10){S.money-=10;S.energy=clamp(S.energy+15,0,100);refreshHUD();toast('গরম চায়ে শক্তি ফিরল।');}
+        else toast('টাকা কম আছে।');}},
+      {label:'আজ থাক চাচা, স্কুলে দেরি হয়ে যাবে।',fn:closeDialog}
+    ]);return;
+  }
+  const careerOffer={'ডা. নুসরাত':'doctor','আব্দুল চাচা':'farmer','রিয়া':'founder','হাসান':'reporter'}[n.name];
+  if(careerOffer&&(stage==='career'||stage==='done')){
+    const c=CAREERS[careerOffer];
+    dialog(n.name,{
+      doctor:'আমি ডা. নুসরাত। স্বাস্থ্যকেন্দ্রে রোগীর ভিড় বাড়ছে — তুমি ডাক্তার হিসেবে যোগ দিলে পাড়ার মানুষ উপকৃত হবে।',
+      farmer:'আমি আব্দুল। খামারে কাজের লোক দরকার। মাটির সঙ্গে কাজ করলে মনও ভালো থাকে, দেশও খেতে পায়।',
+      founder:'আমি রিয়া, নদী টেকের প্রতিষ্ঠাতা। প্রোগ্রামিং আর উদ্যোগে আগ্রহ থাকলে আমাদের দলে এসো — তরুণদের চাকরি তৈরি করি।',
+      reporter:'আমি হাসান, খালপাড় বার্তার সাংবাদিক। সত্য তুলে ধরতে চাইলে আমাদের সঙ্গে কাজ করো।'
+    }[careerOffer],[
+      {label:c.name+' পেশা বেছে নিই',fn:()=>startCareer(careerOffer)},
+      {label:'এখন নয়, ভেবে দেখি।',fn:closeDialog}]);return;
+  }
+  const lines={
+    'ডা. নুসরাত':'সুস্থ থাকতে পরিষ্কার পানি পান করো, আর অসুস্থ হলে দেরি না করে এসো।',
+    'আব্দুল চাচা':'এবার ধানের ফলন ভালো হয়েছে। খালের পানি পরিষ্কার থাকলে চাষেও সুবিধা।',
+    'রিয়া':'আমাদের অ্যাপ এখন তিনটি জেলায় চলছে। তরুণরাই দেশের ভবিষ্যৎ!',
+    'হাসান':'কোনো খবর থাকলে জানিয়ো। সত্য যাচাই করেই ছাপি আমরা।',
+    'ফাতেমা':'আরিফ, আজকের পড়া শেষ করেছো? আমি অঙ্কে ১০-এ ১০ পেয়েছি!',
+    'তানভীর':'খালপাড়ে ক্রিকেট খেলবি? আগে ময়লাগুলো পরিষ্কার হোক!',
+    'শারমিন খালা':'বাজারে সবজির দাম বেড়েছে বাবা। তবু পাড়ার বাজারটাই ভরসা।',
+    'জসিম':'রিকশা লাগবে ভাই? সেতু পার করে দিই মাত্র ৳২০-এ।'
+  };
+  dialog(n.name,lines[n.name]||'কেমন আছো?',[{label:'ভালো আছি।',fn:closeDialog}]);
+}
+function finishSchool(){
+  closeDialog();S.stage='cleanup';S.stats.education+=8;
+  gain(40,50,5,'স্কুলের মিশন শেষ! বৃত্তি পেয়েছেন ৳৫০। এবার করিম দাদার কাছে যান (সেতুর কাছে)।');
+  newsFlash('খালপাড় স্কুলের ছোট্ট আরিফ হারানো বই ফিরিয়ে দিয়ে সবার প্রশংসা কুড়িয়েছে।');
+  refreshHUD();saveGame(true);
+}
+function finishCleanup(){
+  S.stage='project';S.stats.environment+=18;S.stats.healthcare+=6;
+  gain(60,100,10,'খাল পরিষ্কার! পানি এখন অনেক পরিষ্কার, পাড়ার মানুষ খুশি। পুরস্কার ৳১০০।');
+  newsFlash('খালপাড়ের খাল পরিষ্কার অভিযানে শিশু-কিশোরদের অংশগ্রহণে পানি ফিরে পেয়েছে প্রাণ।');
+  refreshHUD();saveGame(true);
+}
+function chooseProject(kind){
+  closeDialog();S.project=kind;
+  const names={park:'শিশু পার্ক',solar:'সৌরবাতি প্রকল্প',library:'পাড়া পাঠাগার'};
+  toast(names[kind]+' বেছে নেওয়া হয়েছে। এবার ঠিকাদার সেলিমের সঙ্গে কথা বলুন।',4600);
+  refreshHUD();saveGame(true);
+}
+function finishProject(honest){
+  closeDialog();S.projectChoice=honest?'honest':'shortcut';
+  buildProjectVisual(S.project,honest);
+  if(honest){
+    S.stats.infrastructure+=14;S.stats.corruptionRisk=Math.max(0,S.stats.corruptionRisk-8);
+    if(S.project==='park')S.stats.environment+=8;
+    if(S.project==='library')S.stats.education+=10;
+    if(S.project==='solar')S.stats.employment+=5;
+    gain(80,0,14,'সততার পথে প্রকল্প শেষ হলো। মানুষের আস্থা বেড়েছে, কাজের মানও ভালো।');
+    newsFlash('খালপাড়ে নতুন প্রকল্প উদ্বোধন — স্বচ্ছভাবে কাজ শেষ হওয়ায় এলাকাবাসীর প্রশংসা।');
+  }else{
+    S.stats.infrastructure+=5;S.stats.corruptionRisk+=22;S.stats.inequality+=6;
+    gain(30,800,-16,'হাতে কিছু টাকা এলো, কিন্তু কাজের মান খারাপ হলো। পাড়ায় কানাঘুষা শুরু হয়েছে…');
+    newsFlash('খালপাড় প্রকল্পের মান নিয়ে প্রশ্ন উঠেছে; তদন্ত কমিটি গঠনের দাবি এলাকাবাসীর।');
+    sndBad();
+  }
+  S.stage='career';refreshHUD();saveGame(true);
+  setTimeout(chapterTransition,2600);
+}
+/* ---------- অধ্যায় বদল ও ক্যারিয়ার (ডেটা-চালিত) ---------- */
+const CAREERS={
+ teacher:{name:'শিক্ষক',desc:'স্কুলে পড়াব, প্রজন্ম গড়ব',salary:18000,color:0x2ecc71,
+  intro:'আপনি এখন শিক্ষক। স্কুলের উঠানে ৩ জন শিক্ষার্থীকে পড়ান।',
+  spots:[[-20,-20,'শিক্ষার্থীকে অঙ্ক শেখান'],[-12,-20,'শিক্ষার্থীকে বাংলা পড়ান'],[-16,-14,'শিক্ষার্থীকে বিজ্ঞান বোঝান']],
+  lines:['শিক্ষার্থী হেসে বলল, "স্যার, অঙ্ক এখন সহজ লাগছে!"','বাংলা কবিতা পড়ে শিক্ষার্থীর চোখে স্বপ্ন জ্বলে উঠল।','বিজ্ঞানের পরীক্ষা দেখে সবাই অবাক — "আমিও বিজ্ঞানী হব!"'],
+  stats:{education:12,employment:4},news:'খালপাড় স্কুলে নতুন শিক্ষকের যোগদানে শিক্ষার্থীদের মাঝে উচ্ছ্বাস।'},
+ engineer:{name:'প্রকৌশলী',desc:'সেতু ও অবকাঠামো গড়ব',salary:32000,color:0xf39c12,
+  intro:'আপনি এখন প্রকৌশলী। খালের সেতুটি ৩ জায়গায় পরীক্ষা করুন।',
+  spots:[[30.5,18,'সেতুর পশ্চিম প্রান্ত পরীক্ষা করুন'],[38,18,'সেতুর মাঝখান পরীক্ষা করুন'],[45.5,18,'সেতুর পূর্ব প্রান্ত পরীক্ষা করুন']],
+  lines:['পশ্চিম প্রান্তের ভিত মজবুত আছে।','মাঝখানে ছোট ফাটল পেয়েছেন — মেরামতের তালিকায় তুললেন।','পূর্ব প্রান্ত ঠিক আছে। প্রতিবেদন তৈরি।'],
+  stats:{infrastructure:12,employment:7},news:'খালপাড় সেতু পরীক্ষা শেষে মেরামতের পরিকল্পনা ঘোষণা।'},
+ doctor:{name:'ডাক্তার',desc:'স্বাস্থ্যকেন্দ্রে মানুষের সেবা করব',salary:38000,color:0xe74c3c,
+  intro:'আপনি এখন ডাক্তার। স্বাস্থ্যকেন্দ্রে ৩ জন রোগী দেখুন।',
+  spots:[[-47,-26,'জ্বরে আক্রান্ত শিশুকে দেখুন'],[-42,-24,'বৃদ্ধা রোগীর চাপ মাপুন'],[-37,-26,'টিকা ক্যাম্পে সাহায্য করুন']],
+  lines:['শিশুটির জ্বর কমেছে, মা হেসে ধন্যবাদ দিলেন।','চাপ স্বাভাবিক। ওষুধের নিয়ম বুঝিয়ে দিলেন।','টিকা পেয়ে শিশুরা নিরাপদ হলো।'],
+  stats:{healthcare:14,employment:3},news:'খালপাড় স্বাস্থ্যকেন্দ্রে নতুন চিকিৎসক; বিনামূল্যে টিকা ক্যাম্পে ভিড়।'},
+ farmer:{name:'কৃষক',desc:'খামারে ফসল ফলাব, দেশকে খাওয়াব',salary:16000,color:0x66bb4e,
+  intro:'আপনি এখন কৃষক। খালের পূর্বের সবুজ খামারে ৩টি কাজ করুন। সেতু পার হয়ে যান।',
+  spots:[[50,-26,'ধানের চারা রোপণ করুন'],[58,-32,'সবজিক্ষেতে সেচ দিন'],[55,-14,'পুকুরে মাছের খাবার দিন']],
+  lines:['চারা রোপণ শেষ, ক্ষেত সবুজে ভরে উঠবে।','সেচ পেয়ে সবজি সতেজ হলো।','মাছগুলো লাফিয়ে উঠল — পুকুরে প্রাণ ফিরেছে।'],
+  stats:{environment:10,employment:6},news:'খালপাড়ের সবুজ খামারে আধুনিক চাষে ফলন বেড়েছে দ্বিগুণ।'},
+ founder:{name:'উদ্যোক্তা',desc:'স্টার্টআপ গড়ব, তরুণদের চাকরি দেব',salary:45000,color:0x2471a3,
+  intro:'আপনি এখন উদ্যোক্তা। নদী টেক অফিসে ৩টি কাজ শেষ করুন।',
+  spots:[[9,-36,'অ্যাপের নতুন ফিচার চালু করুন'],[14,-34,'তরুণ প্রোগ্রামারদের প্রশিক্ষণ দিন'],[19,-36,'বিনিয়োগকারীর সঙ্গে বৈঠক করুন']],
+  lines:['নতুন ফিচার চালু — ব্যবহারকারী বাড়ছে!','প্রশিক্ষণ শেষে ৫ জন তরুণ চাকরি পেল।','বিনিয়োগ মিলেছে, শর্ত সৎ ও স্বচ্ছ।'],
+  stats:{employment:14,infrastructure:4},news:'খালপাড়ের স্টার্টআপে তরুণদের কর্মসংস্থান; প্রযুক্তিতে এগোচ্ছে পাড়া।'},
+ reporter:{name:'সাংবাদিক',desc:'সত্য তুলে ধরব, মানুষের কথা বলব',salary:22000,color:0xf1c40f,
+  intro:'আপনি এখন সাংবাদিক। পাড়ার ৩টি জায়গা থেকে প্রতিবেদন সংগ্রহ করুন।',
+  spots:[[-27,20,'বাজারে দাম নিয়ে প্রতিবেদন করুন'],[28,10,'খালপাড়ের মানুষের কথা শুনুন'],[54,33,'সংবাদ অফিসে প্রতিবেদন জমা দিন']],
+  lines:['বাজারের আসল চিত্র উঠে এলো প্রতিবেদনে।','মানুষের দুঃখ-সুখের কথা লিখে নিলেন।','প্রতিবেদন ছাপা হলো — সবাই পড়ছে।'],
+  stats:{education:6,corruptionRisk:-8},news:'খালপাড় বার্তার অনুসন্ধানী প্রতিবেদনে এলাকায় সচেতনতা বেড়েছে।'}
+};
+function careerMenu(title,intro,allowLater=true){
+  const btns=Object.entries(CAREERS).map(([key,c])=>({
+    label:`${c.name} — ${c.desc} (বেতন ৳${bn(c.salary)})`,
+    fn:()=>startCareer(key)}));
+  if(allowLater)btns.push({label:'পরে ভাবব (পাড়ায় ঘুরে দেখি)',cls:'secondary',
+    fn:()=>{closePanel();S.stage='career';refreshHUD();
+      toast('প্রস্তুত হলে রুমানা আপার কাছে যান, বা পেশার মানুষদের সঙ্গে কথা বলুন।',4800);}});
+  panel(title,`<p>${intro}</p>`,btns);
+}
+function chapterTransition(){
+  if(S.age<22){S.age=22;player.scale.setScalar(1.02);}
+  refreshHUD();
+  careerMenu('অধ্যায় ২ · বড় হয়ে ওঠা',
+   'বছর কেটে গেছে। স্কুল, কলেজ পেরিয়ে আপনি এখন ২২ বছরের তরুণ। কোন পথে দেশের সেবা করবেন? প্রতিটি পেশার কাজ, আয় আর প্রভাব আলাদা — পরে পথ বদলানোও যাবে।');
+}
+const careerSpots=[];
+function makeSpot(x,z,label,color,onDone){
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,28),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.55}));
+  ring.rotation.x=Math.PI/2;ring.position.y=.15;g.add(ring);
+  const marker=new THREE.Mesh(new THREE.ConeGeometry(.34,.85,4),
+    new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xaa7700,emissiveIntensity:.65}));
+  marker.position.y=2.1;marker.rotation.x=Math.PI;g.add(marker);g.userData.marker=marker;
+  world.add(g);
+  const spot={mesh:g,label,done:false,onDone};careerSpots.push(spot);return spot;
+}
+function clearSpots(){careerSpots.forEach(s=>world.remove(s.mesh));careerSpots.length=0;}
+function startCareer(career){
+  closePanel();const c=CAREERS[career];if(!c)return;
+  S.career=career;S.stage='careerTask';S.careerDone=0;
+  if(!S.careersTried.includes(career))S.careersTried.push(career);
+  clearSpots();
+  c.spots.forEach(([x,z,label])=>makeSpot(x,z,label,c.color));
+  toast(c.intro,5200);
+  refreshHUD();saveGame(true);
+}
+function doCareerSpot(i){
+  const spot=careerSpots[i];if(!spot||spot.done)return;
+  spot.done=true;spot.mesh.visible=false;
+  if(spot.onDone){spot.onDone();return;}
+  const c=CAREERS[S.career];S.careerDone++;
+  gain(35,0,3,c.lines[S.careerDone-1]);
+  refreshHUD();saveGame(true);
+  if(S.careerDone>=3)finishChapter();
+}
+function impactHTML(){
+  const st=S.stats;
+  return `<div class="impact">
+      <div><b>${bn(S.trust)}%</b>জনআস্থা</div>
+      <div><b>${bn(S.xp)}</b>অভিজ্ঞতা</div>
+      <div><b>${bn(st.education)}</b>শিক্ষা সূচক</div>
+      <div><b>${bn(st.environment)}</b>পরিবেশ সূচক</div>
+      <div><b>${bn(st.infrastructure)}</b>অবকাঠামো সূচক</div>
+      <div><b>${bn(st.healthcare)}</b>স্বাস্থ্য সূচক</div>
+      <div><b>${bn(st.employment)}</b>কর্মসংস্থান সূচক</div>
+      <div><b>${bn(st.corruptionRisk)}</b>দুর্নীতির ঝুঁকি</div>
+    </div>`;
+}
+function finishChapter(){
+  const c=CAREERS[S.career];
+  S.money+=c.salary;
+  Object.entries(c.stats).forEach(([k,v])=>S.stats[k]=clamp(S.stats[k]+v,0,100));
+  sndOk();newsFlash(c.news);
+  const nextStage=!S.flags.floodDone?'flood':(!S.project2?'project2':'done');
+  S.stage=nextStage;refreshHUD();saveGame(true);
+  panel('দায়িত্ব শেষ · '+c.name,
+   `<p>${c.name} হিসেবে কাজ শেষ। বেতন পেয়েছেন <b>৳${bn(c.salary)}</b>। এখন পর্যন্ত চেষ্টা করা পেশা: ${S.careersTried.map(k=>CAREERS[k].name).join(', ')}।</p>
+    ${impactHTML()}
+    <p>${nextStage==='flood'
+      ?'কিন্তু আকাশে মেঘ জমেছে — বর্ষার বৃষ্টিতে খাল উপচে পড়ার আশঙ্কা। পাড়ার মানুষের পাশে দাঁড়াতে হবে।'
+      :nextStage==='project2'
+      ?'পাড়া কমিটি এবার একটি বড় প্রকল্পের পরিকল্পনা করছে। করিম দাদা আপনার মতামত চান।'
+      :'আপনি পাড়ায় ঘুরতে পারেন, অন্য পেশা চেষ্টা করতে পারেন, বা নতুন জীবন শুরু করতে পারেন।'}</p>`,
+   [{label:nextStage==='flood'?'বন্যা-সহায়তা শুরু করুন':nextStage==='project2'?'বড় প্রকল্পের দিকে যাই':'পাড়ায় ঘুরে বেড়াই',
+     fn:()=>{closePanel();if(nextStage==='flood')startFlood();}},
+    {label:'পেশা বদলান',cls:'secondary',fn:()=>careerMenu('পেশা বদলান',
+      'জীবনে পথ বদলানো যায়। নতুন পেশা বেছে নিলে সেই পেশার কাজ করতে হবে, আগের অভিজ্ঞতা থেকে যাবে।',false)},
+    {label:'আবার শুরু থেকে খেলি',cls:'secondary',fn:()=>{localStorage.removeItem(SAVE_KEY);location.reload();}}]);
+}
+/* ---------- অধ্যায় ৩: বন্যা-সহায়তা ---------- */
+let floodLevel=0;
+function startFlood(){
+  S.stage='flood';S.relief=0;floodLevel=.55;rain.visible=true;
+  clearSpots();
+  const homesRelief=[[-14,32,'মায়ের প্রতিবেশী পরিবারকে ত্রাণ দিন'],
+                     [16,6,'খালপাড়ের পরিবারকে ত্রাণ দিন'],
+                     [54,30,'সেতু পার হয়ে পূর্বপাড়ের পরিবারকে ত্রাণ দিন']];
+  homesRelief.forEach(([x,z,label])=>makeSpot(x,z,label,0x3498db,()=>{
+    S.relief++;S.energy=clamp(S.energy-6,0,100);
+    gain(30,0,4,'ত্রাণ পৌঁছেছে ('+bn(S.relief)+'/৩)। পরিবারটির মুখে হাসি ফুটল।');
+    refreshHUD();saveGame(true);
+    if(S.relief>=3)finishFlood();
+  }));
+  toast('বৃষ্টি নামছে, খালের পানি বেড়েছে! নীল চিহ্নের ৩টি পরিবারের কাছে ত্রাণ পৌঁছে দিন।',5600);
+  newsFlash('টানা বৃষ্টিতে খালপাড়ে জলাবদ্ধতা; ত্রাণ বিতরণে এগিয়ে এসেছেন স্থানীয় তরুণরা।');
+  refreshHUD();saveGame(true);
+}
+function finishFlood(){
+  S.flags.floodDone=true;floodLevel=0;
+  if(!settings.rain)rain.visible=false;
+  S.stats.healthcare+=5;S.stats.environment+=4;
+  S.stage='project2';refreshHUD();saveGame(true);sndOk();
+  panel('বন্যা কেটে গেছে',
+   `<p>তিনটি পরিবারের কাছেই ত্রাণ পৌঁছেছে। পানি নেমে গেছে, কিন্তু পাড়ার দুর্বলতাগুলো স্পষ্ট হয়ে উঠেছে।</p>
+    ${impactHTML()}
+    <p>পাড়া কমিটি একটি বড় প্রকল্পের জন্য বরাদ্দ পেয়েছে। করিম দাদা (সেতুর কাছে) আপনার সঙ্গে কথা বলতে চান — কোন প্রকল্প পাড়ার সবচেয়ে বেশি উপকার করবে?</p>`,
+   [{label:'করিম দাদার কাছে যাই',fn:closePanel},
+    {label:'পেশা বদলান',cls:'secondary',fn:()=>careerMenu('পেশা বদলান','নতুন পেশা বেছে নিন।',false)}]);
+  newsFlash('বন্যার পানি নেমেছে; খালপাড়ে পুনর্বাসন ও বড় উন্নয়ন প্রকল্পের আলোচনা শুরু।');
+}
+/* ---------- অধ্যায় ৩: বড় প্রকল্প ---------- */
+const PROJECTS2={
+ hospital:{name:'মা ও শিশু হাসপাতাল শাখা',cost:20000,stats:{healthcare:16,employment:5},
+   news:'খালপাড় স্বাস্থ্যকেন্দ্রে মা ও শিশু শাখা উদ্বোধন; দূরের হাসপাতালে ছুটতে হবে না আর।'},
+ road:{name:'নতুন পাকা সড়ক ও বাতি',cost:16000,stats:{infrastructure:16,employment:6},
+   news:'খালপাড়ে নতুন পাকা সড়ক ও সড়কবাতি; রাতে চলাচল নিরাপদ হলো।'},
+ trees:{name:'সবুজ সড়ক (গাছের সারি)',cost:9000,stats:{environment:16,healthcare:5},
+   news:'খালপাড়ের সড়কে সবুজের সারি; তাপ কমেছে, পাখি ফিরেছে পাড়ায়।'}
+};
+function chooseProject2(kind){
+  const p=PROJECTS2[kind];
+  dialog('করিম দাদা',
+   `${p.name} — খরচ ৳${bn(p.cost)}। বরাদ্দে অর্ধেক আসবে, বাকি অর্ধেক পাড়ার তহবিল থেকে। তুমি চাইলে নিজের সঞ্চয় থেকে ৳${bn(p.cost/4)} দান করে কাজটা আরও ভালো মানের করতে পারো।`,
+   [{label:`নিজের সঞ্চয় থেকে ৳${bn(p.cost/4)} দান করি`,fn:()=>{
+       if(S.money<p.cost/4){dialog('করিম দাদা','তোমার সঞ্চয়ে এখন অত টাকা নেই বাবা। মনটাই বড় কথা — বরাদ্দেই কাজ হোক।',[
+         {label:'ঠিক আছে দাদা।',fn:()=>finishProject2(kind,false)}]);return;}
+       S.money-=p.cost/4;finishProject2(kind,true);}},
+    {label:'বরাদ্দের টাকাতেই হোক',fn:()=>finishProject2(kind,false)},
+    {label:'আরেকটু ভাবি',fn:closeDialog}]);
+}
+function finishProject2(kind,donated){
+  closeDialog();const p=PROJECTS2[kind];
+  S.project2=kind;buildProject2Visual(kind);
+  Object.entries(p.stats).forEach(([k,v])=>S.stats[k]=clamp(S.stats[k]+v+(donated?4:0),0,100));
+  S.age=35;S.stage='done';
+  gain(100,0,donated?12:7,donated
+    ?'আপনার দানে প্রকল্পটি আরও ভালো মানের হলো। পাড়ার মানুষ কৃতজ্ঞ।'
+    :'প্রকল্প শেষ হলো। পাড়ার চেহারা বদলে গেছে।');
+  newsFlash(p.news);
+  refreshHUD();saveGame(true);
+  setTimeout(()=>panel('উত্তরাধিকার · বয়স ৩৫',
+   `<p>খালপাড়ের ছোট্ট শিশু থেকে আজ আপনি পাড়ার একজন অভিভাবক। আপনার সিদ্ধান্তগুলোই গড়েছে এই পাড়াকে — স্কুল, খাল, প্রকল্প, পেশা, বন্যার দিনের ত্রাণ, আর এখন ${p.name}।</p>
+    ${impactHTML()}
+    <p>চেষ্টা করা পেশা: ${S.careersTried.map(k=>CAREERS[k].name).join(', ')}। ${S.projectChoice==='shortcut'
+      ?'শুরুর সেই ভুল সিদ্ধান্তের পরেও আপনি অনেকটা পথ ফিরে এসেছেন — আস্থা ফেরানো যায়, সময় লাগে।'
+      :'সততা আর সেবা দিয়ে আপনি যে আস্থা গড়েছেন, সেটাই আপনার আসল উত্তরাধিকার।'}</p>
+    <p>পরের ধাপে আসবে আরও শহর — চট্টগ্রাম, রাজশাহী, সিলেট, খুলনা, বরিশাল, রংপুর। আপাতত পাড়ায় ঘুরুন বা অন্য পেশা চেষ্টা করুন।</p>`,
+   [{label:'পাড়ায় ঘুরে বেড়াই',fn:closePanel},
+    {label:'অন্য পেশা চেষ্টা করি',cls:'secondary',fn:()=>careerMenu('পেশা বদলান','নতুন পেশা বেছে নিন।',false)},
+    {label:'আবার শুরু থেকে খেলি',cls:'secondary',fn:()=>{localStorage.removeItem(SAVE_KEY);location.reload();}}]),2400);
+}
+
+/* ---------- সিনেমাটিক উদ্বোধন ---------- */
+const CINE=[
+ {who:'বর্ষার এক ভোর · ঢাকা',line:'খালপাড়ের ছোট্ট ঘরে নতুন অতিথি এলো। মা কোলে তুলে নিলেন তাঁর সন্তানকে — "আমার আরিফ।"'},
+ {who:'মা',line:'"বাবা, তুমি বড় হয়ে মানুষের মতো মানুষ হবে। এই দেশটা তোমার, একে ভালোবেসো।"'},
+ {who:'শৈশব',line:'খালের পাড়ে খেলা, বাবার কাঁধে চড়ে বাজার, মায়ের মুখে ছড়া আর গল্প — এভাবেই কাটল প্রথম বছরগুলো।'},
+ {who:'মা',line:'"মনে রেখো, সততাই সবচেয়ে বড় সম্পদ। টাকা হারালে ফিরে পাওয়া যায়, আস্থা হারালে নয়।"'},
+ {who:'সাত বছর বয়সে',line:'আজ আরিফের প্রথম স্কুলের দিন। নতুন ব্যাগ, নতুন বই — আর সামনে পুরো একটা জীবন, পুরো একটা দেশ।'}
+];
+let cineIdx=0,cineT=0;
+function startCine(){
+  mode='cine';cineIdx=0;cineT=0;
+  $('titleScreen').classList.add('hidden');$('cine').classList.remove('hidden');
+  showCine();
+}
+function showCine(){
+  $('cineWho').textContent=CINE[cineIdx].who;
+  $('cineLine').textContent=CINE[cineIdx].line;
+  $('cineNext').textContent=cineIdx>=CINE.length-1?'খেলা শুরু করুন':'পরের দৃশ্য';
+  beep(440+cineIdx*60,.25,'sine',.04);
+}
+function endCine(){
+  $('cine').classList.add('hidden');beginPlay(true);
+}
+$('cineNext').onclick=()=>{cineIdx++;cineT=0;
+  if(cineIdx>=CINE.length)endCine();else showCine();};
+$('cineSkip').onclick=endCine;
+
+/* ---------- খেলা শুরু / পুনরুদ্ধার ---------- */
+function restoreVisuals(){
+  bookItems.forEach((b,i)=>b.visible=S.stage==='books'&&i>=S.books);
+  if(S.stage!=='books')bookItems.forEach(b=>b.visible=false);
+  trashItems.forEach((t,i)=>t.visible=i>=S.trash&&S.stage!=='school'&&S.stage!=='books');
+  if(S.trash>0)canalWater.material.color.setHSL(.42,.45,.26+(S.trash/8)*.16);
+  if(S.project&&S.projectChoice)buildProjectVisual(S.project,S.projectChoice==='honest');
+  if(S.project2)buildProject2Visual(S.project2);
+  if(S.age>=22)player.scale.setScalar(1.02);
+  if(S.stage==='careerTask'&&S.career)startCareer(S.career),closePanel();
+  if(S.stage==='flood')startFlood();
+}
+function beginPlay(fresh){
+  playing=true;mode='play';
+  $('titleScreen').classList.add('hidden');$('hud').classList.remove('hidden');
+  player.position.set(S.pos.x,0,S.pos.z);
+  restoreVisuals();refreshHUD();
+  if(fresh)toast('স্বাগতম, আরিফ! WASD দিয়ে হাঁটুন, মাউস টেনে চারদিকে দেখুন, E চেপে কথা বলুন।',5600);
+  joinRoom();
+}
+
+/* ---------- শিরোনাম পর্দার বোতাম ---------- */
+$('btnNew').onclick=()=>{
+  panel('আপনার পরিচয়',
+   `<p>আপনার নাম লিখুন, আর বন্ধুদের সঙ্গে খেলতে চাইলে একই রুমের নাম ব্যবহার করুন। একই রুমে থাকলে খাল পরিষ্কারের অগ্রগতি সবাই একসঙ্গে দেখতে পাবেন।</p>
+    <label class="row">আপনার নাম <input type="text" id="inpName" value="আরিফ" maxlength="20"></label>
+    <label class="row">রুমের নাম <input type="text" id="inpRoom" value="ঢাকা-১" maxlength="24"></label>`,
+   [{label:'জীবন শুরু করুন',fn:()=>{
+      S=freshState();
+      S.name=$('inpName').value.trim()||'আরিফ';
+      S.room=$('inpRoom').value.trim()||'ঢাকা-১';
+      localStorage.removeItem(SAVE_KEY);
+      closePanel();startCine();}},
+    {label:'ফিরে যান',cls:'secondary',fn:closePanel}]);
+};
+$('btnContinue').onclick=()=>{
+  if(loadGame()){beginPlay(false);toast('আগের খেলা থেকে চালিয়ে যাচ্ছেন।');}
+  else toast('কোনো সংরক্ষিত খেলা পাওয়া যায়নি। নতুন জীবন শুরু করুন।');
+};
+$('btnHow').onclick=()=>panel('কীভাবে খেলবেন',
+ `<p><b>W A S D</b> — হাঁটা &nbsp;·&nbsp; <b>Shift</b> — দৌড়<br>
+  <b>মাউস টেনে</b> — চারদিকে দেখা (ডাবল ক্লিকে পয়েন্টার লক)<br>
+  <b>E</b> — কথা বলা / কাজ করা &nbsp;·&nbsp; <b>C</b> — ক্যামেরা বদল (প্রথম/তৃতীয় ব্যক্তি)<br>
+  <b>M</b> — মানচিত্রের ব্যাখ্যা &nbsp;·&nbsp; <b>Esc</b> — বিরতি মেনু</p>
+  <p>মোবাইলে বাঁয়ের জয়স্টিক ও ডানের বোতাম ব্যবহার করুন।</p>
+  <p>লক্ষ্য: স্কুলের বই খুঁজুন, খাল পরিষ্কার করুন, পাড়ার প্রকল্পে সিদ্ধান্ত নিন, তারপর পেশা বেছে প্রথম দায়িত্ব শেষ করুন। প্রতিটি সিদ্ধান্তের পরিণতি আছে — জনআস্থা, টাকা আর পাড়ার চেহারায় তা দেখতে পাবেন।</p>`,
+ [{label:'বুঝেছি',fn:closePanel}]);
+function openSettings(){
+  panel('সেটিংস',
+   `<label class="row">গ্রাফিক্সের মান
+      <select id="setQ"><option value="high">উচ্চ (ছায়াসহ)</option>
+      <option value="medium">মাঝারি</option><option value="low">নিম্ন (দ্রুত)</option></select></label>
+    <label class="row">শব্দ <input type="checkbox" id="setSound"></label>
+    <label class="row">বর্ষার বৃষ্টি <input type="checkbox" id="setRain"></label>
+    <label class="row">মাউসের সংবেদনশীলতা <input type="range" id="setSens" min="0.4" max="2" step="0.1"></label>
+    <p>গ্রাফিক্স বদলালে পৃষ্ঠা আবার লোড করতে হতে পারে।</p>`,
+   [{label:'সংরক্ষণ করুন',fn:()=>{
+      settings.quality=$('setQ').value;settings.sound=$('setSound').checked;
+      settings.rain=$('setRain').checked;settings.sensitivity=parseFloat($('setSens').value);
+      rain.visible=settings.rain;saveSettings();closePanel();toast('সেটিংস সংরক্ষিত হয়েছে।');}},
+    {label:'ফিরে যান',cls:'secondary',fn:closePanel}]);
+  $('setQ').value=settings.quality;$('setSound').checked=settings.sound;
+  $('setRain').checked=settings.rain;$('setSens').value=settings.sensitivity;
+}
+$('btnSettings').onclick=openSettings;
+function openPause(){
+  panel('বিরতি',
+   `<p>বয়স ${bn(S.age)} · টাকা ৳${bn(S.money)} · জনআস্থা ${bn(S.trust)}% · রুম: ${S.room}</p>`,
+   [{label:'খেলা চালিয়ে যান',fn:closePanel},
+    {label:'খেলা সংরক্ষণ করুন',fn:()=>{saveGame();closePanel();}},
+    {label:'সেটিংস',cls:'secondary',fn:openSettings},
+    {label:'শিরোনাম পর্দায় ফিরুন',cls:'secondary',fn:()=>{saveGame(true);location.reload();}}]);
+}
+
+/* ---------- মাল্টিপ্লেয়ার রুম ----------
+   সার্ভার থাকলে (node server.js) SSE দিয়ে দুই ব্রাউজারে সিঙ্ক হয়;
+   না থাকলে একই ব্রাউজারের ট্যাবগুলোর মধ্যে BroadcastChannel দিয়ে। */
+const peers=new Map(); // id -> {mesh,name}
+const myId=Math.random().toString(36).slice(2,9);
+let roomChannel=null,roomES=null,serverMode=false;
+function peerMesh(id,name){
+  if(peers.has(id))return peers.get(id);
+  const mesh=makePerson({shirt:[0xe74c3c,0x2471a3,0xf39c12,0x8e44ad][id.charCodeAt(0)%4],scale:.95});
+  scene.add(mesh);
+  const label=sign(name,2.4,.6,'rgba(0,0,0,0)','#ffffff');
+  label.material.transparent=true;label.position.y=2.6;mesh.add(label);
+  const rec={mesh,name,last:Date.now()};peers.set(id,rec);
+  toast(name+' রুমে যোগ দিয়েছেন।');return rec;
+}
+function handleRoomMsg(m){
+  if(!m||m.from===myId)return;
+  if(m.type==='pos'){const r=peerMesh(m.from,m.name);
+    r.mesh.position.set(m.x,0,m.z);r.mesh.rotation.y=m.yaw;r.last=Date.now();
+    animatePerson(r.mesh,2,.05);}
+  if(m.type==='cleanup'&&m.value>S.trash){
+    S.trash=m.value;
+    trashItems.forEach((t,i)=>t.visible=i>=S.trash);
+    canalWater.material.color.setHSL(.42,.45,.26+(S.trash/8)*.16);
+    toast('সঙ্গীর কাজে খাল পরিষ্কারের অগ্রগতি: '+bn(S.trash)+'/৮');
+    if(S.trash>=8&&S.stage==='cleanup')finishCleanup();
+    refreshHUD();
+  }
+  if(m.type==='hello')syncShared({type:'cleanup',value:S.trash});
+}
+function syncShared(msg){
+  const payload=Object.assign({from:myId,name:S.name},msg);
+  if(serverMode){fetch('/api/room/'+encodeURIComponent(S.room)+'/action',
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});}
+  else if(roomChannel)roomChannel.postMessage(payload);
+}
+async function joinRoom(){
+  try{
+    const r=await fetch('/api/health');if(!r.ok)throw 0;
+    serverMode=true;
+    roomES=new EventSource('/api/room/'+encodeURIComponent(S.room)+'/events');
+    roomES.onmessage=e=>{try{handleRoomMsg(JSON.parse(e.data));}catch(_){}};
+    toast('রুম "'+S.room+'"-এ যুক্ত হয়েছেন (সার্ভার মোড)। বন্ধু একই রুমে এলে একসঙ্গে খেলতে পারবেন।',5200);
+  }catch(e){
+    serverMode=false;
+    if('BroadcastChannel'in window){
+      roomChannel=new BroadcastChannel('nodi-room-'+S.room);
+      roomChannel.onmessage=e=>handleRoomMsg(e.data);
+      toast('রুম "'+S.room+'" (একই ব্রাউজারের ট্যাব মোড)। আরেকটি ট্যাবে একই রুম খুললে সঙ্গীকে দেখতে পাবেন।',5200);
+    }
+  }
+  syncShared({type:'hello'});
+}
+setInterval(()=>{ // অবস্থান পাঠানো ও পুরনো সঙ্গী সরানো
+  if(mode==='play')syncShared({type:'pos',x:+player.position.x.toFixed(1),
+    z:+player.position.z.toFixed(1),yaw:+playerYaw.toFixed(2)});
+  const now=Date.now();
+  peers.forEach((r,id)=>{if(now-r.last>6000){scene.remove(r.mesh);peers.delete(id);}});
+},450);
+
+/* ---------- মিনিম্যাপ ---------- */
+const mm=$('minimap').getContext('2d');
+function drawMinimap(){
+  const W=300,sc=W/150,cx=W/2,cy=W/2;
+  mm.clearRect(0,0,W,W);
+  mm.fillStyle='#2e5d3a';mm.fillRect(0,0,W,W);
+  const X=x=>cx+x*sc,Z=z=>cy+z*sc;
+  mm.fillStyle='#3d7ea6';mm.fillRect(X(31.5),0,13*sc,W);          // খাল
+  mm.fillStyle='#555';mm.fillRect(X(-4.5),0,9*sc,W);              // মূল সড়ক
+  mm.fillRect(X(-51),Z(14),86*sc,8*sc);
+  mm.fillStyle='#f1c40f';mm.fillRect(X(-26),Z(-37),20*sc,10*sc);  // স্কুল
+  mm.fillStyle='#e74c3c';mm.fillRect(X(-38),Z(23),46*sc,7*sc);    // বাজার
+  mm.fillStyle='#2ecc71';mm.fillRect(X(15.5),Z(-12.5),13*sc,13*sc); // প্রকল্প
+  mm.fillStyle='#fff';mm.font='700 17px "Hind Siliguri"';
+  mm.fillText('স্কুল',X(-21),Z(-40));mm.fillText('বাজার',X(-24),Z(12));
+  mm.fillText('খাল',X(33),Z(-44));mm.fillText('প্রকল্প',X(16),Z(-15));
+  mm.fillStyle='#e74c3c';mm.fillRect(X(-49),Z(-38.5),14*sc,9*sc);
+  mm.fillStyle='#fff';mm.fillText('স্বাস্থ্যকেন্দ্র',X(-52),Z(-41));
+  mm.fillStyle='#7fae4c';mm.fillRect(X(46.5),Z(-40),17*sc,20*sc);
+  mm.fillStyle='#fff';mm.fillText('খামার',X(51),Z(-42));
+  peers.forEach(r=>{mm.fillStyle='#7fd4ff';mm.beginPath();
+    mm.arc(X(r.mesh.position.x),Z(r.mesh.position.z),6,0,7);mm.fill();});
+  mm.save();mm.translate(X(player.position.x),Z(player.position.z));
+  mm.rotate(-playerYaw+Math.PI);mm.fillStyle='#ffd98a';
+  mm.beginPath();mm.moveTo(0,-11);mm.lineTo(7,8);mm.lineTo(-7,8);mm.closePath();mm.fill();
+  mm.restore();
+}
+
+/* ---------- মূল লুপ ---------- */
+const clock=new THREE.Clock();
+let dayT=.32,elapsed=0;
+function updatePlayer(dt){
+  let ix=0,iz=0;
+  if(keys.KeyW||keys.ArrowUp)iz+=1;
+  if(keys.KeyS||keys.ArrowDown)iz-=1;
+  if(keys.KeyA||keys.ArrowLeft)ix-=1;
+  if(keys.KeyD||keys.ArrowRight)ix+=1;
+  ix+=joyVec.x;iz-=joyVec.y;
+  const len=Math.hypot(ix,iz);
+  const sprint=keys.ShiftLeft||keys.ShiftRight||touchRun;
+  const speed=sprint?8.4:4.6;
+  let moving=0;
+  if(len>.12){
+    ix/=Math.max(1,len);iz/=Math.max(1,len);
+    const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
+    const dx=(-sin*iz+cos*ix),dz=(-cos*iz-sin*ix);
+    player.position.x+=dx*speed*dt;
+    player.position.z+=dz*speed*dt;
+    playerYaw=Math.atan2(dx,dz);
+    moving=speed;
+    S.energy=clamp(S.energy-dt*(sprint?2.2:.5),0,100);
+    if(S.energy<=0){S.energy=25;toast('ক্লান্ত হয়ে পড়েছেন। মায়ের কাছে গিয়ে বিশ্রাম নিন।');}
+  }else S.energy=clamp(S.energy+dt*1.6,0,100);
+  // সীমানা ও সংঘর্ষ
+  player.position.x=clamp(player.position.x,-64,64);
+  player.position.z=clamp(player.position.z,-64,64);
+  // খালে পড়া রোধ (সেতু ছাড়া)
+  if(player.position.x>30.5&&player.position.x<45.5&&Math.abs(player.position.z-18)>3.4){
+    player.position.x=player.position.x<38?30.5:45.5;
+  }
+  colliders.forEach(c=>{
+    const d=Math.hypot(player.position.x-c.x,player.position.z-c.z);
+    if(d<c.r&&d>.01){const push=(c.r-d);
+      player.position.x+=(player.position.x-c.x)/d*push;
+      player.position.z+=(player.position.z-c.z)/d*push;}
+  });
+  player.rotation.y=playerYaw;
+  // সেতুর ওপর উঠলে উচ্চতা বাড়ে
+  const onBridge=player.position.x>29&&player.position.x<47&&Math.abs(player.position.z-18)<3.4;
+  player.position.y+= ((onBridge?1.5:0)-player.position.y)*Math.min(1,dt*7);
+  animatePerson(player,moving,dt);
+  // ক্যামেরা
+  if(firstPerson){
+    const h=(S.age>=22?1.72:1.42)+player.position.y;
+    camera.position.set(player.position.x,h,player.position.z);
+    camera.lookAt(player.position.x-Math.sin(camYaw)*10,
+      h-Math.tan(camPitch-.32)*10,player.position.z-Math.cos(camYaw)*10);
+  }else{
+    const d=8.5,ch=2.2+camPitch*6;
+    const tx=player.position.x+Math.sin(camYaw)*d*Math.cos(camPitch*.6);
+    const tz=player.position.z+Math.cos(camYaw)*d*Math.cos(camPitch*.6);
+    camera.position.lerp(new THREE.Vector3(tx,ch+player.position.y,tz),1-Math.pow(.0018,dt));
+    camera.lookAt(player.position.x,1.7+player.position.y,player.position.z);
+  }
+  // ইন্টারঅ্যাক্ট প্রম্পট
+  const it=nearestInteractable();
+  const pr=$('prompt');
+  if(it){pr.innerHTML='<b>E</b>'+it.label;pr.classList.remove('hidden');}
+  else pr.classList.add('hidden');
+}
+function updateNPCs(dt){
+  npcs.forEach(n=>{
+    if(n.path){
+      const target=n.path[n.wp];
+      const dx=target[0]-n.mesh.position.x,dz=target[1]-n.mesh.position.z;
+      const d=Math.hypot(dx,dz);
+      if(d<.6)n.wp=(n.wp+1)%n.path.length;
+      else{n.mesh.position.x+=dx/d*n.speed*dt;n.mesh.position.z+=dz/d*n.speed*dt;
+        n.mesh.rotation.y=Math.atan2(dx,dz);animatePerson(n.mesh,n.speed,dt);}
+    }else{
+      const d=dist2(player.position,n.mesh.position);
+      if(d<6&&mode==='play')n.mesh.rotation.y=Math.atan2(
+        player.position.x-n.mesh.position.x,player.position.z-n.mesh.position.z);
+      animatePerson(n.mesh,0,dt);
+    }
+  });
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+  // দিন-রাত চক্র (ধীর)
+  dayT=(dayT+dt/420)%1;
+  const sunA=dayT*Math.PI*2;
+  sun.position.set(Math.cos(sunA)*70,Math.max(8,Math.sin(sunA)*75),30);
+  const daylight=clamp(Math.sin(sunA)*1.6+.25,.12,1);
+  sun.intensity=2.6*daylight;
+  scene.background.setHSL(.55,.55,.25+daylight*.5);
+  scene.fog.color.copy(scene.background);
+  lampHeads.forEach(h=>{h.material.emissive.setHex(daylight<.45?0xffdf8a:0x000000);
+    h.material.emissiveIntensity=daylight<.45?1.2:0;});
+  // পানি ও পতাকা ও চিহ্নের নড়াচড়া
+  canalWater.position.y=.12+floodLevel+Math.sin(elapsed*1.4)*.03;
+  flag.rotation.y=Math.sin(elapsed*2.2)*.28;
+  [...trashItems,...bookItems,...careerSpots].forEach(g=>{
+    if(g.visible&&g.userData.marker){g.userData.marker.position.y=1.8+Math.sin(elapsed*3)*.18;
+      g.userData.marker.rotation.y=elapsed*2.4;}});
+  if(rain.visible){const pos=rainGeo.attributes.position;
+    for(let i=0;i<pos.count;i++){let y=pos.getY(i)-dt*26;if(y<0)y=42;pos.setY(i,y);}
+    pos.needsUpdate=true;
+    rain.position.x=player.position.x;rain.position.z=player.position.z;}
+  if(mode==='title'||mode==='cine'){
+    const a=elapsed*.07;
+    camera.position.set(Math.sin(a)*46,17+Math.sin(elapsed*.3)*3,Math.cos(a)*46);
+    camera.lookAt(0,2,-4);
+    if(mode==='cine'){cineT+=dt;if(cineT>9){cineT=0;$('cineNext').click();}}
+  }
+  if(mode==='play')updatePlayer(dt);
+  updateNPCs(dt);
+  if(playing)drawMinimap();
+  renderer.render(scene,camera);
+}
+animate();
+setInterval(()=>{if(mode==='play'){refreshHUD();saveGame(true);}},20000);
+
+/* ---------- শুরু ---------- */
+$('loading').classList.add('hidden');
+$('titleScreen').classList.remove('hidden');
+if(!localStorage.getItem(SAVE_KEY))$('btnContinue').disabled=true;
+window.__nodi={get state(){return S;},version:'2.0.0'};
+</script>
+</body>
+</html>
